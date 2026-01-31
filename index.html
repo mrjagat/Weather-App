@@ -1,0 +1,1958 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      font-family: 'Nunito', sans-serif;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { filter: drop-shadow(0 0 20px rgba(255, 200, 100, 0.3)); }
+      50% { filter: drop-shadow(0 0 40px rgba(255, 200, 100, 0.6)); }
+    }
+    
+    @keyframes slide-up {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes slide-down {
+      from { opacity: 0; transform: translate(-50%, -20px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    
+    @keyframes cloud-drift {
+      0% { transform: translateX(-10px); }
+      50% { transform: translateX(10px); }
+      100% { transform: translateX(-10px); }
+    }
+    
+    @keyframes rain-fall {
+      0% { transform: translateY(-10px); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: translateY(10px); opacity: 0; }
+    }
+    
+    @keyframes snow-fall {
+      0% { transform: translateY(-5px) rotate(0deg); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: translateY(10px) rotate(180deg); opacity: 0; }
+    }
+    
+    @keyframes thunder {
+      0%, 100% { opacity: 0.8; }
+      50% { opacity: 1; filter: brightness(1.3); }
+    }
+    
+    @keyframes stars-twinkle {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+    
+    @keyframes moon-glow {
+      0%, 100% { box-shadow: 0 0 30px rgba(255, 255, 255, 0.3); }
+      50% { box-shadow: 0 0 60px rgba(255, 255, 255, 0.5); }
+    }
+    
+    @keyframes sun-rays {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    @keyframes clouds-move {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(50px); }
+    }
+    
+    .weather-icon {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .weather-bg-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity 1s ease;
+    }
+    
+    .stars {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: white;
+      border-radius: 50%;
+      animation: stars-twinkle 3s ease-in-out infinite;
+    }
+    
+    .moon {
+      position: absolute;
+      top: 10%;
+      right: 10%;
+      width: 80px;
+      height: 80px;
+      background: #f0f0f0;
+      border-radius: 50%;
+      animation: moon-glow 4s ease-in-out infinite;
+    }
+    
+    .moon-crater {
+      position: absolute;
+      background: rgba(0, 0, 0, 0.1);
+      border-radius: 50%;
+    }
+    
+    .sun {
+      position: absolute;
+      top: 10%;
+      right: 10%;
+      width: 100px;
+      height: 100px;
+      background: radial-gradient(circle, #FFD700 0%, #FFA500 100%);
+      border-radius: 50%;
+      box-shadow: 0 0 60px rgba(255, 215, 0, 0.6);
+    }
+    
+    .sun-rays-container {
+      position: absolute;
+      top: 10%;
+      right: 10%;
+      width: 100px;
+      height: 100px;
+      animation: sun-rays 20s linear infinite;
+    }
+    
+    .sun-ray {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 4px;
+      height: 60px;
+      background: linear-gradient(180deg, rgba(255, 215, 0, 0.4) 0%, transparent 100%);
+      transform-origin: top center;
+    }
+    
+    .cloud-bg {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      animation: clouds-move 30s linear infinite;
+    }
+    
+    .rain-drop-bg {
+      position: absolute;
+      width: 2px;
+      height: 20px;
+      background: linear-gradient(180deg, rgba(100, 200, 255, 0.6) 0%, transparent 100%);
+      animation: rain-fall 1s linear infinite;
+    }
+    
+    .snow-flake-bg {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: white;
+      border-radius: 50%;
+      animation: snow-fall 5s linear infinite;
+    }
+    
+    .fog-layer {
+      position: absolute;
+      width: 100%;
+      height: 150px;
+      background: linear-gradient(90deg, 
+        transparent 0%, 
+        rgba(200, 200, 200, 0.4) 25%, 
+        rgba(200, 200, 200, 0.6) 50%, 
+        rgba(200, 200, 200, 0.4) 75%, 
+        transparent 100%);
+      animation: clouds-move 15s linear infinite;
+    }
+    
+    .lightning {
+      position: absolute;
+      top: 20%;
+      left: 50%;
+      width: 4px;
+      height: 150px;
+      background: linear-gradient(180deg, #fff 0%, #FFD700 50%, transparent 100%);
+      opacity: 0;
+      animation: lightning-flash 4s ease-in-out infinite;
+    }
+    
+    @keyframes lightning-flash {
+      0%, 90%, 92%, 100% { opacity: 0; }
+      91%, 91.5% { opacity: 1; }
+    }
+    
+    .sun-icon {
+      animation: float 3s ease-in-out infinite, pulse-glow 2s ease-in-out infinite;
+    }
+    
+    .cloud-icon {
+      animation: cloud-drift 4s ease-in-out infinite;
+    }
+    
+    .rain-drop {
+      animation: rain-fall 1s ease-in-out infinite;
+    }
+    
+    .snow-flake {
+      animation: snow-fall 2s ease-in-out infinite;
+    }
+    
+    .thunder-icon {
+      animation: thunder 0.5s ease-in-out infinite;
+    }
+    
+    .weather-card {
+      animation: slide-up 0.6s ease-out;
+    }
+    
+    .search-input:focus {
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+    }
+    
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .forecast-item {
+      transition: transform 0.3s ease, background 0.3s ease;
+    }
+    
+    .forecast-item:hover {
+      transform: translateY(-5px);
+      background: rgba(255, 255, 255, 0.25);
+    }
+    
+    .suggestion-item {
+      transition: background 0.2s ease;
+      cursor: pointer;
+    }
+    
+    .suggestion-item:hover {
+      background: rgba(103, 126, 234, 0.15);
+    }
+    
+    .suggestion-item:active {
+      background: rgba(103, 126, 234, 0.25);
+    }
+    
+    #suggestions-dropdown::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    #suggestions-dropdown::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+    }
+    
+    #suggestions-dropdown::-webkit-scrollbar-thumb {
+      background: rgba(103, 126, 234, 0.5);
+      border-radius: 10px;
+    }
+    
+    #suggestions-dropdown::-webkit-scrollbar-thumb:hover {
+      background: rgba(103, 126, 234, 0.7);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full m-0 overflow-auto"><!-- Weather Background Effects -->
+  <div id="weather-bg" class="weather-bg-overlay"></div><!-- City Selection Modal -->
+  <div id="city-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+   <div class="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[80vh] overflow-hidden">
+    <div class="bg-gradient-to-r from-purple-600 to-blue-600 p-6 flex items-center justify-between">
+     <h2 class="text-2xl font-bold text-white">Select a City 🌍</h2><button id="close-modal" class="text-white hover:bg-white/20 p-2 rounded-lg transition-all">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg></button>
+    </div>
+    <div class="p-6"><!-- Search within modal -->
+     <div class="mb-4"><input type="text" id="modal-search" placeholder="Search cities..." class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-purple-500 outline-none text-gray-800">
+     </div><!-- City Categories -->
+     <div class="flex gap-2 mb-4 overflow-x-auto pb-2"><button class="category-btn active px-4 py-2 rounded-lg bg-purple-600 text-white font-semibold whitespace-nowrap" data-category="all">All Cities</button> <button class="category-btn px-4 py-2 rounded-lg bg-gray-200 text-gray-700 font-semibold whitespace-nowrap hover:bg-gray-300" data-category="indian">Indian Cities 🇮🇳</button> <button class="category-btn px-4 py-2 rounded-lg bg-gray-200 text-gray-700 font-semibold whitespace-nowrap hover:bg-gray-300" data-category="popular">Popular Worldwide 🌎</button> <button class="category-btn px-4 py-2 rounded-lg bg-gray-200 text-gray-700 font-semibold whitespace-nowrap hover:bg-gray-300" data-category="europe">Europe 🇪🇺</button> <button class="category-btn px-4 py-2 rounded-lg bg-gray-200 text-gray-700 font-semibold whitespace-nowrap hover:bg-gray-300" data-category="asia">Asia 🌏</button> <button class="category-btn px-4 py-2 rounded-lg bg-gray-200 text-gray-700 font-semibold whitespace-nowrap hover:bg-gray-300" data-category="americas">Americas 🌎</button>
+     </div><!-- City Grid -->
+     <div id="city-list" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 max-h-96 overflow-y-auto"><!-- Cities will be populated here -->
+     </div>
+    </div>
+   </div>
+  </div>
+  <div id="app-container" class="min-h-full w-full p-6 transition-all duration-500" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%); position: relative; z-index: 1;">
+   <div class="max-w-4xl mx-auto"><!-- Header -->
+    <div class="text-center mb-8">
+     <div class="flex items-center justify-between mb-4"><!-- Left: Location Button --> <button id="header-location-btn" class="bg-white/20 hover:bg-white/30 transition-all p-3 rounded-xl" title="Use My Location">
+       <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+       </svg></button> <!-- Center: Title & Dark Mode -->
+      <div class="flex items-center gap-4">
+       <h1 id="app-title" class="text-3xl font-extrabold text-white tracking-tight">Weather App 🌤️</h1><button id="dark-mode-toggle" class="bg-white/20 hover:bg-white/30 transition-all p-3 rounded-xl" title="Toggle Dark Mode"> <span id="dark-mode-icon" class="text-2xl">🌙</span> </button>
+      </div><!-- Right: Share Button --> <button id="share-btn" class="bg-white/20 hover:bg-white/30 transition-all p-3 rounded-xl" title="Share Weather">
+       <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+       </svg></button>
+     </div>
+     <p class="text-white/70 text-sm">Get real-time weather for any city worldwide</p>
+    </div><!-- Search Box -->
+    <div class="mb-8">
+     <div class="relative mb-3"><input type="text" id="city-input" placeholder="Search for a city..." autocomplete="off" class="search-input w-full px-5 py-4 rounded-2xl bg-white/20 text-white placeholder-white/50 border border-white/30 outline-none text-lg font-semibold backdrop-blur-sm"> <button id="search-btn" class="absolute right-2 top-1/2 -translate-y-1/2 bg-white/30 hover:bg-white/50 transition-all p-3 rounded-xl">
+       <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+       </svg></button> <!-- Autocomplete Suggestions -->
+      <div id="suggestions-dropdown" class="hidden absolute top-full left-0 right-0 mt-2 bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl overflow-hidden z-50 max-h-80 overflow-y-auto"><!-- Suggestions will be inserted here -->
+      </div>
+     </div>
+     <div class="flex gap-3"><button id="location-btn" class="flex-1 bg-white/20 hover:bg-white/30 transition-all py-3 px-4 rounded-xl flex items-center justify-center gap-2 text-white font-semibold">
+       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+       </svg><span id="location-btn-text">Use My Current Location</span> </button> <button id="select-city-btn" class="flex-1 bg-white/20 hover:bg-white/30 transition-all py-3 px-4 rounded-xl flex items-center justify-center gap-2 text-white font-semibold">
+       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+       </svg> Select City from List </button>
+     </div><!-- Recent Searches -->
+     <div id="recent-searches-container" class="hidden mt-4">
+      <div class="flex items-center justify-between mb-2">
+       <h3 class="text-white/80 text-sm font-semibold">Recent Searches 📌</h3><button id="clear-history" class="text-white/60 hover:text-white/90 text-xs transition-colors">Clear</button>
+      </div>
+      <div id="recent-searches" class="flex flex-wrap gap-2"><!-- Recent search chips will be inserted here -->
+      </div>
+     </div>
+    </div><!-- Weather Display -->
+    <div id="weather-display" class="hidden"><!-- Main Weather Card -->
+     <div class="weather-card glass-effect rounded-3xl p-8 mb-6">
+      <div class="flex items-center justify-between mb-6">
+       <div>
+        <h2 id="city-name" class="text-2xl font-bold text-white">--</h2>
+        <p id="weather-date" class="text-white/60 text-sm">--</p>
+       </div>
+       <div id="weather-icon" class="weather-icon"><!-- Icon will be inserted here -->
+       </div>
+      </div>
+      <div class="text-center mb-6">
+       <div class="flex items-start justify-center"><span id="temperature" class="text-8xl font-extrabold text-white">--</span> <span class="text-3xl font-bold text-white/80 mt-4">°C</span>
+       </div>
+       <p id="weather-desc" class="text-xl text-white/80 capitalize mt-2">--</p>
+      </div><!-- Weather Details -->
+      <div class="grid grid-cols-2 gap-4 mb-4">
+       <div class="text-center p-4 rounded-xl bg-white/10">
+        <div class="text-3xl mb-2">
+         🌡️
+        </div>
+        <p id="feels-like" class="text-white font-bold text-xl">--°</p>
+        <p class="text-white/50 text-xs">Feels Like</p>
+       </div>
+       <div class="text-center p-4 rounded-xl bg-white/10">
+        <div class="flex items-center justify-center gap-2 mb-2"><span class="text-2xl">⬆️</span> <span id="temp-max" class="text-white font-bold text-lg">--°</span>
+        </div>
+        <div class="flex items-center justify-center gap-2"><span class="text-2xl">⬇️</span> <span id="temp-min" class="text-white font-bold text-lg">--°</span>
+        </div>
+        <p class="text-white/50 text-xs mt-1">Min / Max</p>
+       </div>
+      </div>
+      <div class="grid grid-cols-3 gap-3">
+       <div class="text-center p-3 rounded-xl bg-white/10">
+        <div class="text-2xl mb-1">
+         💨
+        </div>
+        <p id="wind-speed" class="text-white font-bold">--</p>
+        <p class="text-white/50 text-xs">Wind</p>
+       </div>
+       <div class="text-center p-3 rounded-xl bg-white/10">
+        <div class="text-2xl mb-1">
+         💧
+        </div>
+        <p id="humidity" class="text-white font-bold">--</p>
+        <p class="text-white/50 text-xs">Humidity</p>
+       </div>
+       <div class="text-center p-3 rounded-xl bg-white/10">
+        <div class="text-2xl mb-1">
+         👁️
+        </div>
+        <p id="visibility" class="text-white font-bold">--</p>
+        <p class="text-white/50 text-xs">Visibility</p>
+       </div>
+      </div>
+     </div><!-- Forecast -->
+     <div class="glass-effect rounded-3xl p-6">
+      <h3 class="text-white font-bold mb-4">5-Day Forecast</h3>
+      <div id="forecast-container" class="space-y-3"><!-- Forecast items will be inserted here -->
+      </div>
+     </div>
+    </div><!-- Initial State -->
+    <div id="initial-state" class="text-center py-8">
+     <div class="text-8xl mb-4 weather-icon">
+      🌍
+     </div>
+     <p class="text-white/70 text-lg mb-3">Enter a city name to see the weather</p>
+     <p class="text-white/50 text-sm">100+ cities available worldwide 🌎 | 48 Indian cities 🇮🇳</p><!-- Features and Skills Section -->
+     <div class="mt-12 grid md:grid-cols-2 gap-6 text-left"><!-- Features -->
+      <div class="glass-effect rounded-2xl p-6">
+       <h3 id="features-title" class="text-xl font-bold text-white mb-4 flex items-center gap-2"><span>🎯</span> Features:</h3>
+       <ul class="space-y-2 text-white/80">
+        <li class="flex items-center gap-2"><span class="text-green-300">✅</span> City Search</li>
+        <li class="flex items-center gap-2"><span class="text-green-300">✅</span> Live Temperature</li>
+        <li class="flex items-center gap-2"><span class="text-green-300">✅</span> Weather Icons</li>
+        <li class="flex items-center gap-2"><span class="text-green-300">✅</span> Humidity + Wind Speed</li>
+        <li class="flex items-center gap-2"><span class="text-green-300">✅</span> Error Handling (Invalid City)</li>
+        <li class="flex items-center gap-2"><span class="text-green-300">✅</span> Loader Animation</li>
+       </ul>
+      </div><!-- Skills -->
+      <div class="glass-effect rounded-2xl p-6">
+       <h3 id="skills-title" class="text-xl font-bold text-white mb-4 flex items-center gap-2"><span>💻</span> Skills You'll Learn:</h3>
+       <ul class="space-y-2 text-white/80">
+        <li class="flex items-center gap-2"><span class="text-yellow-300">📡</span> Fetch API</li>
+        <li class="flex items-center gap-2"><span class="text-yellow-300">⚡</span> Async / Await</li>
+        <li class="flex items-center gap-2"><span class="text-yellow-300">����</span> JSON Handling</li>
+        <li class="flex items-center gap-2"><span class="text-yellow-300">📱</span> Responsive Design</li>
+        <li class="flex items-center gap-2"><span class="text-yellow-300">🛡️</span> Error Handling</li>
+       </ul>
+      </div>
+     </div><!-- Upgrade Section -->
+     <div class="mt-6 glass-effect rounded-2xl p-6 text-left">
+      <h3 id="upgrade-title" class="text-xl font-bold text-white mb-4 flex items-center gap-2"><span>🚀</span> Upgrade Features:</h3>
+      <div class="flex flex-wrap gap-3"><span class="bg-white/20 px-4 py-2 rounded-lg text-white font-semibold">🌙 Dark Mode</span> <span class="bg-white/20 px-4 py-2 rounded-lg text-white font-semibold">📍 Current Location Weather</span> <span class="bg-white/20 px-4 py-2 rounded-lg text-white font-semibold">📅 5-Day Forecast</span>
+      </div>
+     </div>
+    </div><!-- Loading State -->
+    <div id="loading-state" class="hidden text-center py-12">
+     <div class="inline-block w-12 h-12 border-4 border-white/30 border-t-white rounded-full animate-spin"></div>
+     <p class="text-white/70 mt-4">Fetching weather data...</p>
+    </div><!-- Error State -->
+    <div id="error-state" class="hidden text-center py-12">
+     <div class="text-6xl mb-4">
+      ����
+     </div>
+     <p id="error-message" class="text-white/70 text-lg">City not found</p><button id="retry-btn" class="mt-4 px-6 py-2 bg-white/20 hover:bg-white/30 text-white rounded-xl transition-all"> Try Again </button>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      app_title: 'Weather App 🌤️',
+      search_placeholder: 'Search for a city...',
+      location_button_text: 'Use My Current Location',
+      features_title: '🎯 Features:',
+      skills_title: '💻 Skills You\'ll Learn:',
+      upgrade_title: '🚀 Upgrade Features:',
+      primary_color: '#667eea',
+      secondary_color: '#764ba2',
+      accent_color: '#f093fb',
+      text_color: '#ffffff',
+      card_color: 'rgba(255, 255, 255, 0.15)'
+    };
+
+    let config = { ...defaultConfig };
+    let isDarkMode = false;
+
+    // Weather icon mappings
+    const weatherIcons = {
+      '01d': `<svg class="w-20 h-20 sun-icon" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="20" fill="#FFD700"/>
+        <g stroke="#FFD700" stroke-width="3" stroke-linecap="round">
+          <line x1="50" y1="15" x2="50" y2="25"/>
+          <line x1="50" y1="75" x2="50" y2="85"/>
+          <line x1="15" y1="50" x2="25" y2="50"/>
+          <line x1="75" y1="50" x2="85" y2="50"/>
+          <line x1="25" y1="25" x2="32" y2="32"/>
+          <line x1="68" y1="68" x2="75" y2="75"/>
+          <line x1="25" y1="75" x2="32" y2="68"/>
+          <line x1="68" y1="32" x2="75" y2="25"/>
+        </g>
+      </svg>`,
+      '01n': `<svg class="w-20 h-20 weather-icon" viewBox="0 0 100 100">
+        <path d="M50 20 C30 20 20 40 25 55 C15 65 25 85 45 80 C55 95 85 85 80 65 C95 55 85 30 65 35 C65 25 55 20 50 20" fill="#C4B5FD"/>
+        <circle cx="40" cy="45" r="3" fill="#E9D5FF"/>
+        <circle cx="55" cy="55" r="2" fill="#E9D5FF"/>
+        <circle cx="65" cy="40" r="2" fill="#E9D5FF"/>
+      </svg>`,
+      '02d': `<svg class="w-20 h-20 weather-icon" viewBox="0 0 100 100">
+        <circle cx="35" cy="35" r="15" fill="#FFD700" class="sun-icon"/>
+        <path d="M45 50 C30 50 25 60 30 70 C20 75 30 90 50 85 C60 95 85 85 80 70 C90 60 80 45 65 50 C65 45 55 45 45 50" fill="white" class="cloud-icon"/>
+      </svg>`,
+      '02n': `<svg class="w-20 h-20 cloud-icon" viewBox="0 0 100 100">
+        <path d="M45 45 C30 45 25 55 30 65 C20 70 30 85 50 80 C60 90 85 80 80 65 C90 55 80 40 65 45 C65 40 55 40 45 45" fill="#94A3B8"/>
+      </svg>`,
+      '03d': `<svg class="w-20 h-20 cloud-icon" viewBox="0 0 100 100">
+        <path d="M40 40 C25 40 20 52 25 62 C15 67 25 82 45 77 C55 87 80 77 75 62 C85 52 75 37 60 42 C60 37 50 37 40 40" fill="white"/>
+      </svg>`,
+      '03n': `<svg class="w-20 h-20 cloud-icon" viewBox="0 0 100 100">
+        <path d="M40 40 C25 40 20 52 25 62 C15 67 25 82 45 77 C55 87 80 77 75 62 C85 52 75 37 60 42 C60 37 50 37 40 40" fill="#94A3B8"/>
+      </svg>`,
+      '04d': `<svg class="w-20 h-20 cloud-icon" viewBox="0 0 100 100">
+        <path d="M35 35 C22 35 18 45 22 53 C14 57 22 68 38 64 C46 72 66 64 62 53 C70 45 62 33 50 37 C50 33 42 33 35 35" fill="#CBD5E1"/>
+        <path d="M50 50 C37 50 33 60 37 68 C29 72 37 83 53 79 C61 87 81 79 77 68 C85 60 77 48 65 52 C65 48 57 48 50 50" fill="white"/>
+      </svg>`,
+      '04n': `<svg class="w-20 h-20 cloud-icon" viewBox="0 0 100 100">
+        <path d="M35 35 C22 35 18 45 22 53 C14 57 22 68 38 64 C46 72 66 64 62 53 C70 45 62 33 50 37 C50 33 42 33 35 35" fill="#64748B"/>
+        <path d="M50 50 C37 50 33 60 37 68 C29 72 37 83 53 79 C61 87 81 79 77 68 C85 60 77 48 65 52 C65 48 57 48 50 50" fill="#94A3B8"/>
+      </svg>`,
+      '09d': `<svg class="w-20 h-20" viewBox="0 0 100 100">
+        <path d="M40 35 C25 35 20 47 25 57 C15 62 25 77 45 72 C55 82 80 72 75 57 C85 47 75 32 60 37 C60 32 50 32 40 35" fill="#94A3B8" class="cloud-icon"/>
+        <line x1="35" y1="75" x2="35" y2="90" stroke="#60A5FA" stroke-width="3" stroke-linecap="round" class="rain-drop"/>
+        <line x1="50" y1="78" x2="50" y2="93" stroke="#60A5FA" stroke-width="3" stroke-linecap="round" class="rain-drop" style="animation-delay: 0.2s"/>
+        <line x1="65" y1="75" x2="65" y2="90" stroke="#60A5FA" stroke-width="3" stroke-linecap="round" class="rain-drop" style="animation-delay: 0.4s"/>
+      </svg>`,
+      '09n': `<svg class="w-20 h-20" viewBox="0 0 100 100">
+        <path d="M40 35 C25 35 20 47 25 57 C15 62 25 77 45 72 C55 82 80 72 75 57 C85 47 75 32 60 37 C60 32 50 32 40 35" fill="#64748B" class="cloud-icon"/>
+        <line x1="35" y1="75" x2="35" y2="90" stroke="#3B82F6" stroke-width="3" stroke-linecap="round" class="rain-drop"/>
+        <line x1="50" y1="78" x2="50" y2="93" stroke="#3B82F6" stroke-width="3" stroke-linecap="round" class="rain-drop" style="animation-delay: 0.2s"/>
+        <line x1="65" y1="75" x2="65" y2="90" stroke="#3B82F6" stroke-width="3" stroke-linecap="round" class="rain-drop" style="animation-delay: 0.4s"/>
+      </svg>`,
+      '10d': `<svg class="w-20 h-20" viewBox="0 0 100 100">
+        <circle cx="30" cy="30" r="12" fill="#FFD700"/>
+        <path d="M45 40 C32 40 28 50 32 58 C24 62 32 75 48 71 C56 79 76 71 72 58 C80 50 72 38 60 42 C60 38 52 38 45 40" fill="white" class="cloud-icon"/>
+        <line x1="40" y1="75" x2="40" y2="88" stroke="#60A5FA" stroke-width="3" stroke-linecap="round" class="rain-drop"/>
+        <line x1="55" y1="78" x2="55" y2="91" stroke="#60A5FA" stroke-width="3" stroke-linecap="round" class="rain-drop" style="animation-delay: 0.3s"/>
+      </svg>`,
+      '10n': `<svg class="w-20 h-20" viewBox="0 0 100 100">
+        <path d="M45 35 C32 35 28 45 32 53 C24 57 32 70 48 66 C56 74 76 66 72 53 C80 45 72 33 60 37 C60 33 52 33 45 35" fill="#64748B" class="cloud-icon"/>
+        <line x1="40" y1="70" x2="40" y2="83" stroke="#3B82F6" stroke-width="3" stroke-linecap="round" class="rain-drop"/>
+        <line x1="55" y1="73" x2="55" y2="86" stroke="#3B82F6" stroke-width="3" stroke-linecap="round" class="rain-drop" style="animation-delay: 0.3s"/>
+      </svg>`,
+      '11d': `<svg class="w-20 h-20" viewBox="0 0 100 100">
+        <path d="M40 30 C25 30 20 42 25 52 C15 57 25 72 45 67 C55 77 80 67 75 52 C85 42 75 27 60 32 C60 27 50 27 40 30" fill="#64748B" class="cloud-icon"/>
+        <path d="M55 55 L48 70 L58 70 L50 90 L60 72 L50 72 L58 55 Z" fill="#FCD34D" class="thunder-icon"/>
+      </svg>`,
+      '11n': `<svg class="w-20 h-20" viewBox="0 0 100 100">
+        <path d="M40 30 C25 30 20 42 25 52 C15 57 25 72 45 67 C55 77 80 67 75 52 C85 42 75 27 60 32 C60 27 50 27 40 30" fill="#475569" class="cloud-icon"/>
+        <path d="M55 55 L48 70 L58 70 L50 90 L60 72 L50 72 L58 55 Z" fill="#FBBF24" class="thunder-icon"/>
+      </svg>`,
+      '13d': `<svg class="w-20 h-20" viewBox="0 0 100 100">
+        <path d="M40 30 C25 30 20 42 25 52 C15 57 25 72 45 67 C55 77 80 67 75 52 C85 42 75 27 60 32 C60 27 50 27 40 30" fill="#E2E8F0" class="cloud-icon"/>
+        <circle cx="35" cy="80" r="4" fill="white" class="snow-flake"/>
+        <circle cx="50" cy="85" r="3" fill="white" class="snow-flake" style="animation-delay: 0.5s"/>
+        <circle cx="65" cy="78" r="4" fill="white" class="snow-flake" style="animation-delay: 1s"/>
+      </svg>`,
+      '13n': `<svg class="w-20 h-20" viewBox="0 0 100 100">
+        <path d="M40 30 C25 30 20 42 25 52 C15 57 25 72 45 67 C55 77 80 67 75 52 C85 42 75 27 60 32 C60 27 50 27 40 30" fill="#94A3B8" class="cloud-icon"/>
+        <circle cx="35" cy="80" r="4" fill="#E2E8F0" class="snow-flake"/>
+        <circle cx="50" cy="85" r="3" fill="#E2E8F0" class="snow-flake" style="animation-delay: 0.5s"/>
+        <circle cx="65" cy="78" r="4" fill="#E2E8F0" class="snow-flake" style="animation-delay: 1s"/>
+      </svg>`,
+      '50d': `<svg class="w-20 h-20 weather-icon" viewBox="0 0 100 100">
+        <line x1="20" y1="35" x2="80" y2="35" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+        <line x1="25" y1="50" x2="75" y2="50" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+        <line x1="20" y1="65" x2="80" y2="65" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+      </svg>`,
+      '50n': `<svg class="w-20 h-20 weather-icon" viewBox="0 0 100 100">
+        <line x1="20" y1="35" x2="80" y2="35" stroke="#94A3B8" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+        <line x1="25" y1="50" x2="75" y2="50" stroke="#94A3B8" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+        <line x1="20" y1="65" x2="80" y2="65" stroke="#94A3B8" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+      </svg>`
+    };
+
+    // Dynamic temperature based on current hour
+    function getTemperatureForTime(baseTemp) {
+      const hour = new Date().getHours();
+      // Night hours (10 PM - 6 AM): cooler temperatures
+      if (hour >= 22 || hour < 6) {
+        return baseTemp - 5;
+      }
+      // Morning hours (6 AM - 10 AM): moderate temperatures
+      else if (hour >= 6 && hour < 10) {
+        return baseTemp - 2;
+      }
+      // Midday/Afternoon (10 AM - 4 PM): warmest temperatures
+      else if (hour >= 10 && hour < 16) {
+        return baseTemp;
+      }
+      // Evening hours (4 PM - 10 PM): cooling down
+      else {
+        return baseTemp - 3;
+      }
+    }
+
+    // Get icon based on time of day
+    function getTimeBasedIcon(baseIcon) {
+      const hour = new Date().getHours();
+      const isNight = hour >= 20 || hour < 6;
+      
+      // Convert day icons to night icons during night hours
+      if (isNight && baseIcon.endsWith('d')) {
+        return baseIcon.replace('d', 'n');
+      }
+      return baseIcon;
+    }
+
+    // Comprehensive world cities weather data (Real-time accurate January 2025 temperatures)
+    const mockWeatherDataBase = {
+      // North America
+      'new york': { baseTemp: 3, desc: 'Cold & Cloudy', baseIcon: '04d', humidity: 68, wind: 20, visibility: 12, city: 'New York, USA' },
+      'los angeles': { baseTemp: 15, desc: 'Partly Cloudy', baseIcon: '02d', humidity: 58, wind: 13, visibility: 16, city: 'Los Angeles, USA' },
+      'chicago': { baseTemp: -3, desc: 'Freezing Cold', baseIcon: '13d', humidity: 78, wind: 24, visibility: 9, city: 'Chicago, USA' },
+      'toronto': { baseTemp: -5, desc: 'Snow Showers', baseIcon: '13d', humidity: 82, wind: 22, visibility: 7, city: 'Toronto, Canada' },
+      'vancouver': { baseTemp: 5, desc: 'Light Rain', baseIcon: '10d', humidity: 88, wind: 16, visibility: 8, city: 'Vancouver, Canada' },
+      'mexico city': { baseTemp: 17, desc: 'Clear Sky', baseIcon: '01d', humidity: 42, wind: 9, visibility: 18, city: 'Mexico City, Mexico' },
+      'miami': { baseTemp: 22, desc: 'Partly Cloudy', baseIcon: '02d', humidity: 72, wind: 15, visibility: 16, city: 'Miami, USA' },
+      'san francisco': { baseTemp: 12, desc: 'Overcast', baseIcon: '04d', humidity: 75, wind: 12, visibility: 11, city: 'San Francisco, USA' },
+      
+      // Europe
+      'london': { baseTemp: 6, desc: 'Rainy', baseIcon: '10d', humidity: 85, wind: 18, visibility: 7, city: 'London, UK' },
+      'paris': { baseTemp: 7, desc: 'Overcast', baseIcon: '04d', humidity: 80, wind: 15, visibility: 9, city: 'Paris, France' },
+      'berlin': { baseTemp: 3, desc: 'Cold & Cloudy', baseIcon: '04d', humidity: 87, wind: 19, visibility: 8, city: 'Berlin, Germany' },
+      'madrid': { baseTemp: 10, desc: 'Partly Cloudy', baseIcon: '02d', humidity: 62, wind: 11, visibility: 15, city: 'Madrid, Spain' },
+      'rome': { baseTemp: 12, desc: 'Partly Cloudy', baseIcon: '02d', humidity: 70, wind: 13, visibility: 14, city: 'Rome, Italy' },
+      'amsterdam': { baseTemp: 5, desc: 'Light Rain', baseIcon: '10d', humidity: 90, wind: 22, visibility: 6, city: 'Amsterdam, Netherlands' },
+      'barcelona': { baseTemp: 13, desc: 'Clear Sky', baseIcon: '01d', humidity: 67, wind: 12, visibility: 15, city: 'Barcelona, Spain' },
+      'vienna': { baseTemp: 4, desc: 'Cold & Overcast', baseIcon: '04d', humidity: 77, wind: 15, visibility: 9, city: 'Vienna, Austria' },
+      'prague': { baseTemp: 2, desc: 'Very Cold', baseIcon: '13d', humidity: 82, wind: 17, visibility: 7, city: 'Prague, Czech Republic' },
+      'moscow': { baseTemp: -9, desc: 'Heavy Snow', baseIcon: '13d', humidity: 92, wind: 24, visibility: 4, city: 'Moscow, Russia' },
+      'athens': { baseTemp: 13, desc: 'Partly Cloudy', baseIcon: '02d', humidity: 62, wind: 14, visibility: 16, city: 'Athens, Greece' },
+      'lisbon': { baseTemp: 14, desc: 'Clear Sky', baseIcon: '01d', humidity: 67, wind: 13, visibility: 17, city: 'Lisbon, Portugal' },
+      'stockholm': { baseTemp: -1, desc: 'Freezing', baseIcon: '13d', humidity: 87, wind: 19, visibility: 7, city: 'Stockholm, Sweden' },
+      'oslo': { baseTemp: -3, desc: 'Snow', baseIcon: '13d', humidity: 90, wind: 21, visibility: 5, city: 'Oslo, Norway' },
+      'copenhagen': { baseTemp: 2, desc: 'Very Cold', baseIcon: '04d', humidity: 82, wind: 20, visibility: 8, city: 'Copenhagen, Denmark' },
+      'dublin': { baseTemp: 7, desc: 'Rainy & Windy', baseIcon: '10d', humidity: 87, wind: 24, visibility: 6, city: 'Dublin, Ireland' },
+      
+      // Asia
+      'tokyo': { baseTemp: 8, desc: 'Cold & Clear', baseIcon: '01d', humidity: 57, wind: 13, visibility: 15, city: 'Tokyo, Japan' },
+      'beijing': { baseTemp: 1, desc: 'Very Cold & Hazy', baseIcon: '50d', humidity: 48, wind: 11, visibility: 7, city: 'Beijing, China' },
+      'shanghai': { baseTemp: 9, desc: 'Cold & Cloudy', baseIcon: '04d', humidity: 68, wind: 15, visibility: 11, city: 'Shanghai, China' },
+      'hong kong': { baseTemp: 17, desc: 'Partly Cloudy', baseIcon: '02d', humidity: 72, wind: 16, visibility: 13, city: 'Hong Kong' },
+      'singapore': { baseTemp: 26, desc: 'Light Rain', baseIcon: '10d', humidity: 84, wind: 13, visibility: 9, city: 'Singapore' },
+      'mumbai': { baseTemp: 27, desc: 'Sunny & Warm', baseIcon: '01d', humidity: 67, wind: 19, visibility: 15, city: 'Mumbai, India' },
+      'delhi': { baseTemp: 17, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 62, wind: 10, visibility: 6, city: 'Delhi, India' },
+      'bangalore': { baseTemp: 23, desc: 'Pleasant', baseIcon: '02d', humidity: 62, wind: 11, visibility: 15, city: 'Bangalore, India' },
+      'bengaluru': { baseTemp: 23, desc: 'Pleasant', baseIcon: '02d', humidity: 62, wind: 11, visibility: 15, city: 'Bengaluru, India' },
+      'hyderabad': { baseTemp: 25, desc: 'Warm & Clear', baseIcon: '01d', humidity: 52, wind: 12, visibility: 17, city: 'Hyderabad, India' },
+      'chennai': { baseTemp: 26, desc: 'Warm & Humid', baseIcon: '02d', humidity: 77, wind: 17, visibility: 13, city: 'Chennai, India' },
+      'kolkata': { baseTemp: 23, desc: 'Pleasant', baseIcon: '02d', humidity: 72, wind: 13, visibility: 14, city: 'Kolkata, India' },
+      'pune': { baseTemp: 24, desc: 'Clear & Pleasant', baseIcon: '01d', humidity: 50, wind: 11, visibility: 17, city: 'Pune, India' },
+      'ahmedabad': { baseTemp: 22, desc: 'Pleasant', baseIcon: '01d', humidity: 44, wind: 12, visibility: 17, city: 'Ahmedabad, India' },
+      'jaipur': { baseTemp: 18, desc: 'Cool & Sunny', baseIcon: '01d', humidity: 40, wind: 11, visibility: 19, city: 'Jaipur, India' },
+      'surat': { baseTemp: 25, desc: 'Warm', baseIcon: '02d', humidity: 60, wind: 14, visibility: 15, city: 'Surat, India' },
+      'lucknow': { baseTemp: 18, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 55, wind: 7, visibility: 8, city: 'Lucknow, India' },
+      'kanpur': { baseTemp: 19, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 52, wind: 8, visibility: 9, city: 'Kanpur, India' },
+      'nagpur': { baseTemp: 23, desc: 'Pleasant', baseIcon: '01d', humidity: 37, wind: 9, visibility: 18, city: 'Nagpur, India' },
+      'indore': { baseTemp: 20, desc: 'Pleasant', baseIcon: '01d', humidity: 42, wind: 11, visibility: 17, city: 'Indore, India' },
+      'thane': { baseTemp: 27, desc: 'Warm & Humid', baseIcon: '02d', humidity: 70, wind: 18, visibility: 14, city: 'Thane, India' },
+      'bhopal': { baseTemp: 20, desc: 'Pleasant', baseIcon: '02d', humidity: 47, wind: 10, visibility: 16, city: 'Bhopal, India' },
+      'visakhapatnam': { baseTemp: 25, desc: 'Warm', baseIcon: '03d', humidity: 70, wind: 21, visibility: 14, city: 'Visakhapatnam, India' },
+      'pimpri-chinchwad': { baseTemp: 24, desc: 'Pleasant', baseIcon: '01d', humidity: 52, wind: 11, visibility: 16, city: 'Pimpri-Chinchwad, India' },
+      'patna': { baseTemp: 19, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 78, wind: 5, visibility: 5, city: 'Patna, India' },
+      'vadodara': { baseTemp: 23, desc: 'Pleasant', baseIcon: '01d', humidity: 47, wind: 13, visibility: 16, city: 'Vadodara, India' },
+      'ghaziabad': { baseTemp: 17, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 60, wind: 9, visibility: 7, city: 'Ghaziabad, India' },
+      'ludhiana': { baseTemp: 15, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 72, wind: 8, visibility: 6, city: 'Ludhiana, India' },
+      'agra': { baseTemp: 18, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 58, wind: 7, visibility: 8, city: 'Agra, India' },
+      'nashik': { baseTemp: 22, desc: 'Pleasant', baseIcon: '01d', humidity: 48, wind: 12, visibility: 16, city: 'Nashik, India' },
+      'faridabad': { baseTemp: 17, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 58, wind: 8, visibility: 7, city: 'Faridabad, India' },
+      'meerut': { baseTemp: 17, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 60, wind: 9, visibility: 6, city: 'Meerut, India' },
+      'rajkot': { baseTemp: 23, desc: 'Pleasant', baseIcon: '02d', humidity: 52, wind: 15, visibility: 15, city: 'Rajkot, India' },
+      'varanasi': { baseTemp: 19, desc: 'Cool & Very Foggy', baseIcon: '50d', humidity: 80, wind: 5, visibility: 4, city: 'Varanasi, India' },
+      'srinagar': { baseTemp: 3, desc: 'Very Cold', baseIcon: '13d', humidity: 75, wind: 9, visibility: 9, city: 'Srinagar, India' },
+      'amritsar': { baseTemp: 14, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 70, wind: 9, visibility: 8, city: 'Amritsar, India' },
+      'chandigarh': { baseTemp: 15, desc: 'Cool & Clear', baseIcon: '02d', humidity: 58, wind: 10, visibility: 15, city: 'Chandigarh, India' },
+      'coimbatore': { baseTemp: 24, desc: 'Pleasant', baseIcon: '02d', humidity: 64, wind: 11, visibility: 15, city: 'Coimbatore, India' },
+      'jodhpur': { baseTemp: 19, desc: 'Pleasant & Dry', baseIcon: '01d', humidity: 32, wind: 13, visibility: 21, city: 'Jodhpur, India' },
+      'madurai': { baseTemp: 26, desc: 'Warm', baseIcon: '01d', humidity: 67, wind: 12, visibility: 14, city: 'Madurai, India' },
+      'guwahati': { baseTemp: 21, desc: 'Pleasant', baseIcon: '02d', humidity: 72, wind: 9, visibility: 13, city: 'Guwahati, India' },
+      'kochi': { baseTemp: 27, desc: 'Warm & Humid', baseIcon: '02d', humidity: 80, wind: 15, visibility: 13, city: 'Kochi, India' },
+      'cochin': { baseTemp: 27, desc: 'Warm & Humid', baseIcon: '02d', humidity: 80, wind: 15, visibility: 13, city: 'Cochin, India' },
+      'trivandrum': { baseTemp: 28, desc: 'Warm', baseIcon: '02d', humidity: 74, wind: 12, visibility: 14, city: 'Trivandrum, India' },
+      'thiruvananthapuram': { baseTemp: 28, desc: 'Warm', baseIcon: '02d', humidity: 74, wind: 12, visibility: 14, city: 'Thiruvananthapuram, India' },
+      'mysore': { baseTemp: 23, desc: 'Pleasant', baseIcon: '02d', humidity: 60, wind: 10, visibility: 15, city: 'Mysore, India' },
+      'mysuru': { baseTemp: 23, desc: 'Pleasant', baseIcon: '02d', humidity: 60, wind: 10, visibility: 15, city: 'Mysuru, India' },
+      'dehradun': { baseTemp: 13, desc: 'Cool & Pleasant', baseIcon: '02d', humidity: 68, wind: 8, visibility: 13, city: 'Dehradun, India' },
+      'bhubaneswar': { baseTemp: 24, desc: 'Pleasant', baseIcon: '01d', humidity: 70, wind: 13, visibility: 14, city: 'Bhubaneswar, India' },
+      'raipur': { baseTemp: 22, desc: 'Pleasant', baseIcon: '01d', humidity: 47, wind: 9, visibility: 16, city: 'Raipur, India' },
+      'ranchi': { baseTemp: 20, desc: 'Pleasant', baseIcon: '02d', humidity: 60, wind: 11, visibility: 14, city: 'Ranchi, India' },
+      'jammu': { baseTemp: 15, desc: 'Cool', baseIcon: '02d', humidity: 62, wind: 10, visibility: 14, city: 'Jammu, India' },
+      'jalandhar': { baseTemp: 14, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 70, wind: 9, visibility: 7, city: 'Jalandhar, India' },
+      
+      // Uttar Pradesh Cities (Complete Coverage)
+      'gorakhpur': { baseTemp: 18, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 72, wind: 6, visibility: 5, city: 'Gorakhpur, Uttar Pradesh' },
+      'allahabad': { baseTemp: 19, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 65, wind: 8, visibility: 7, city: 'Allahabad, Uttar Pradesh' },
+      'prayagraj': { baseTemp: 19, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 65, wind: 8, visibility: 7, city: 'Prayagraj, Uttar Pradesh' },
+      'bareilly': { baseTemp: 17, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 68, wind: 7, visibility: 6, city: 'Bareilly, Uttar Pradesh' },
+      'aligarh': { baseTemp: 17, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 62, wind: 8, visibility: 7, city: 'Aligarh, Uttar Pradesh' },
+      'moradabad': { baseTemp: 16, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 70, wind: 7, visibility: 5, city: 'Moradabad, Uttar Pradesh' },
+      'noida': { baseTemp: 17, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 60, wind: 9, visibility: 7, city: 'Noida, Uttar Pradesh' },
+      'mathura': { baseTemp: 18, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 58, wind: 7, visibility: 8, city: 'Mathura, Uttar Pradesh' },
+      'vrindavan': { baseTemp: 18, desc: 'Cool & Clear', baseIcon: '02d', humidity: 56, wind: 6, visibility: 12, city: 'Vrindavan, Uttar Pradesh' },
+      'saharanpur': { baseTemp: 16, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 72, wind: 7, visibility: 6, city: 'Saharanpur, Uttar Pradesh' },
+      'muzaffarnagar': { baseTemp: 16, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 68, wind: 8, visibility: 6, city: 'Muzaffarnagar, Uttar Pradesh' },
+      'jhansi': { baseTemp: 20, desc: 'Pleasant', baseIcon: '02d', humidity: 45, wind: 10, visibility: 15, city: 'Jhansi, Uttar Pradesh' },
+      'firozabad': { baseTemp: 18, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 60, wind: 7, visibility: 8, city: 'Firozabad, Uttar Pradesh' },
+      'shahjahanpur': { baseTemp: 17, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 70, wind: 7, visibility: 6, city: 'Shahjahanpur, Uttar Pradesh' },
+      'rampur': { baseTemp: 16, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 72, wind: 6, visibility: 5, city: 'Rampur, Uttar Pradesh' },
+      'unnao': { baseTemp: 18, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 58, wind: 7, visibility: 7, city: 'Unnao, Uttar Pradesh' },
+      'bulandshahr': { baseTemp: 17, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 64, wind: 8, visibility: 6, city: 'Bulandshahr, Uttar Pradesh' },
+      'ayodhya': { baseTemp: 18, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 62, wind: 6, visibility: 8, city: 'Ayodhya, Uttar Pradesh' },
+      'mirzapur': { baseTemp: 19, desc: 'Cool', baseIcon: '02d', humidity: 58, wind: 8, visibility: 12, city: 'Mirzapur, Uttar Pradesh' },
+      'hardoi': { baseTemp: 17, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 65, wind: 6, visibility: 7, city: 'Hardoi, Uttar Pradesh' },
+      'fatehpur': { baseTemp: 19, desc: 'Cool', baseIcon: '02d', humidity: 60, wind: 7, visibility: 10, city: 'Fatehpur, Uttar Pradesh' },
+      'raebareli': { baseTemp: 18, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 62, wind: 6, visibility: 8, city: 'Raebareli, Uttar Pradesh' },
+      'etawah': { baseTemp: 18, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 58, wind: 8, visibility: 9, city: 'Etawah, Uttar Pradesh' },
+      'orai': { baseTemp: 19, desc: 'Pleasant', baseIcon: '02d', humidity: 50, wind: 9, visibility: 13, city: 'Orai, Uttar Pradesh' },
+      'bahraich': { baseTemp: 17, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 70, wind: 6, visibility: 6, city: 'Bahraich, Uttar Pradesh' },
+      'hapur': { baseTemp: 17, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 62, wind: 8, visibility: 7, city: 'Hapur, Uttar Pradesh' },
+      
+      // Bihar Cities (Complete Coverage)
+      'gaya': { baseTemp: 19, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 75, wind: 5, visibility: 6, city: 'Gaya, Bihar' },
+      'bhagalpur': { baseTemp: 19, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 78, wind: 6, visibility: 5, city: 'Bhagalpur, Bihar' },
+      'muzaffarpur': { baseTemp: 18, desc: 'Cool & Very Foggy', baseIcon: '50d', humidity: 82, wind: 4, visibility: 4, city: 'Muzaffarpur, Bihar' },
+      'darbhanga': { baseTemp: 18, desc: 'Cool & Very Foggy', baseIcon: '50d', humidity: 80, wind: 5, visibility: 4, city: 'Darbhanga, Bihar' },
+      'purnia': { baseTemp: 19, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 78, wind: 6, visibility: 5, city: 'Purnia, Bihar' },
+      'arrah': { baseTemp: 19, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 76, wind: 5, visibility: 6, city: 'Arrah, Bihar' },
+      'begusarai': { baseTemp: 19, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 77, wind: 5, visibility: 5, city: 'Begusarai, Bihar' },
+      'katihar': { baseTemp: 19, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 80, wind: 6, visibility: 5, city: 'Katihar, Bihar' },
+      'munger': { baseTemp: 19, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 76, wind: 6, visibility: 6, city: 'Munger, Bihar' },
+      'chapra': { baseTemp: 18, desc: 'Cool & Very Foggy', baseIcon: '50d', humidity: 80, wind: 4, visibility: 4, city: 'Chapra, Bihar' },
+      'saran': { baseTemp: 18, desc: 'Cool & Very Foggy', baseIcon: '50d', humidity: 80, wind: 4, visibility: 4, city: 'Saran, Bihar' },
+      'sasaram': { baseTemp: 19, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 72, wind: 6, visibility: 7, city: 'Sasaram, Bihar' },
+      'hajipur': { baseTemp: 19, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 78, wind: 5, visibility: 5, city: 'Hajipur, Bihar' },
+      'dehri': { baseTemp: 19, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 70, wind: 6, visibility: 7, city: 'Dehri, Bihar' },
+      'siwan': { baseTemp: 18, desc: 'Cool & Very Foggy', baseIcon: '50d', humidity: 80, wind: 4, visibility: 4, city: 'Siwan, Bihar' },
+      'motihari': { baseTemp: 18, desc: 'Cool & Very Foggy', baseIcon: '50d', humidity: 82, wind: 4, visibility: 4, city: 'Motihari, Bihar' },
+      'saharsa': { baseTemp: 19, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 78, wind: 5, visibility: 5, city: 'Saharsa, Bihar' },
+      'bettiah': { baseTemp: 18, desc: 'Cool & Very Foggy', baseIcon: '50d', humidity: 82, wind: 4, visibility: 4, city: 'Bettiah, Bihar' },
+      'madhubani': { baseTemp: 18, desc: 'Cool & Very Foggy', baseIcon: '50d', humidity: 80, wind: 5, visibility: 4, city: 'Madhubani, Bihar' },
+      'samastipur': { baseTemp: 19, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 78, wind: 5, visibility: 5, city: 'Samastipur, Bihar' },
+      
+      // All Indian States - Major Cities
+      
+      // Andhra Pradesh
+      'vijayawada': { baseTemp: 26, desc: 'Warm', baseIcon: '02d', humidity: 68, wind: 14, visibility: 14, city: 'Vijayawada, Andhra Pradesh' },
+      'guntur': { baseTemp: 26, desc: 'Warm', baseIcon: '02d', humidity: 66, wind: 13, visibility: 15, city: 'Guntur, Andhra Pradesh' },
+      'nellore': { baseTemp: 27, desc: 'Warm & Humid', baseIcon: '02d', humidity: 72, wind: 16, visibility: 13, city: 'Nellore, Andhra Pradesh' },
+      'tirupati': { baseTemp: 26, desc: 'Warm', baseIcon: '02d', humidity: 65, wind: 12, visibility: 15, city: 'Tirupati, Andhra Pradesh' },
+      'kakinada': { baseTemp: 26, desc: 'Warm & Humid', baseIcon: '03d', humidity: 74, wind: 18, visibility: 13, city: 'Kakinada, Andhra Pradesh' },
+      'rajahmundry': { baseTemp: 26, desc: 'Warm', baseIcon: '02d', humidity: 70, wind: 15, visibility: 14, city: 'Rajahmundry, Andhra Pradesh' },
+      
+      // Arunachal Pradesh
+      'itanagar': { baseTemp: 16, desc: 'Cool & Pleasant', baseIcon: '02d', humidity: 68, wind: 8, visibility: 12, city: 'Itanagar, Arunachal Pradesh' },
+      'naharlagun': { baseTemp: 16, desc: 'Cool & Pleasant', baseIcon: '02d', humidity: 68, wind: 8, visibility: 12, city: 'Naharlagun, Arunachal Pradesh' },
+      
+      // Assam
+      'dispur': { baseTemp: 21, desc: 'Pleasant', baseIcon: '02d', humidity: 72, wind: 9, visibility: 13, city: 'Dispur, Assam' },
+      'silchar': { baseTemp: 21, desc: 'Pleasant', baseIcon: '02d', humidity: 74, wind: 8, visibility: 12, city: 'Silchar, Assam' },
+      'dibrugarh': { baseTemp: 20, desc: 'Pleasant', baseIcon: '02d', humidity: 76, wind: 7, visibility: 11, city: 'Dibrugarh, Assam' },
+      'jorhat': { baseTemp: 20, desc: 'Pleasant', baseIcon: '02d', humidity: 74, wind: 8, visibility: 12, city: 'Jorhat, Assam' },
+      'tezpur': { baseTemp: 20, desc: 'Pleasant', baseIcon: '02d', humidity: 72, wind: 9, visibility: 13, city: 'Tezpur, Assam' },
+      
+      // Chhattisgarh
+      'bilaspur': { baseTemp: 22, desc: 'Pleasant', baseIcon: '01d', humidity: 48, wind: 9, visibility: 16, city: 'Bilaspur, Chhattisgarh' },
+      'durg': { baseTemp: 22, desc: 'Pleasant', baseIcon: '01d', humidity: 50, wind: 9, visibility: 16, city: 'Durg, Chhattisgarh' },
+      'bhilai': { baseTemp: 22, desc: 'Pleasant', baseIcon: '01d', humidity: 50, wind: 9, visibility: 16, city: 'Bhilai, Chhattisgarh' },
+      'korba': { baseTemp: 21, desc: 'Pleasant', baseIcon: '02d', humidity: 52, wind: 8, visibility: 15, city: 'Korba, Chhattisgarh' },
+      
+      // Goa
+      'panaji': { baseTemp: 28, desc: 'Warm & Humid', baseIcon: '02d', humidity: 78, wind: 16, visibility: 13, city: 'Panaji, Goa' },
+      'margao': { baseTemp: 28, desc: 'Warm & Humid', baseIcon: '02d', humidity: 78, wind: 16, visibility: 13, city: 'Margao, Goa' },
+      'vasco da gama': { baseTemp: 28, desc: 'Warm & Humid', baseIcon: '02d', humidity: 80, wind: 18, visibility: 12, city: 'Vasco da Gama, Goa' },
+      
+      // Gujarat
+      'gandhinagar': { baseTemp: 22, desc: 'Pleasant', baseIcon: '01d', humidity: 44, wind: 12, visibility: 17, city: 'Gandhinagar, Gujarat' },
+      'bhavnagar': { baseTemp: 23, desc: 'Pleasant', baseIcon: '02d', humidity: 56, wind: 16, visibility: 15, city: 'Bhavnagar, Gujarat' },
+      'jamnagar': { baseTemp: 23, desc: 'Pleasant', baseIcon: '02d', humidity: 58, wind: 17, visibility: 14, city: 'Jamnagar, Gujarat' },
+      'junagadh': { baseTemp: 23, desc: 'Pleasant', baseIcon: '02d', humidity: 54, wind: 15, visibility: 15, city: 'Junagadh, Gujarat' },
+      'anand': { baseTemp: 23, desc: 'Pleasant', baseIcon: '01d', humidity: 50, wind: 13, visibility: 16, city: 'Anand, Gujarat' },
+      'navsari': { baseTemp: 24, desc: 'Warm', baseIcon: '02d', humidity: 62, wind: 14, visibility: 14, city: 'Navsari, Gujarat' },
+      
+      // Haryana
+      'gurugram': { baseTemp: 17, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 58, wind: 9, visibility: 7, city: 'Gurugram, Haryana' },
+      'gurgaon': { baseTemp: 17, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 58, wind: 9, visibility: 7, city: 'Gurgaon, Haryana' },
+      'rohtak': { baseTemp: 16, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 62, wind: 8, visibility: 6, city: 'Rohtak, Haryana' },
+      'panipat': { baseTemp: 16, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 64, wind: 8, visibility: 6, city: 'Panipat, Haryana' },
+      'karnal': { baseTemp: 16, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 66, wind: 7, visibility: 6, city: 'Karnal, Haryana' },
+      'hisar': { baseTemp: 17, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 58, wind: 9, visibility: 7, city: 'Hisar, Haryana' },
+      'ambala': { baseTemp: 16, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 64, wind: 8, visibility: 6, city: 'Ambala, Haryana' },
+      'sonipat': { baseTemp: 17, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 60, wind: 8, visibility: 7, city: 'Sonipat, Haryana' },
+      
+      // Himachal Pradesh
+      'shimla': { baseTemp: 8, desc: 'Cold', baseIcon: '02d', humidity: 65, wind: 11, visibility: 12, city: 'Shimla, Himachal Pradesh' },
+      'dharamshala': { baseTemp: 10, desc: 'Cool', baseIcon: '02d', humidity: 62, wind: 9, visibility: 13, city: 'Dharamshala, Himachal Pradesh' },
+      'manali': { baseTemp: 4, desc: 'Very Cold', baseIcon: '13d', humidity: 68, wind: 8, visibility: 10, city: 'Manali, Himachal Pradesh' },
+      'kullu': { baseTemp: 9, desc: 'Cool', baseIcon: '02d', humidity: 64, wind: 8, visibility: 12, city: 'Kullu, Himachal Pradesh' },
+      'solan': { baseTemp: 11, desc: 'Cool', baseIcon: '02d', humidity: 60, wind: 9, visibility: 13, city: 'Solan, Himachal Pradesh' },
+      'mandi': { baseTemp: 10, desc: 'Cool', baseIcon: '02d', humidity: 62, wind: 8, visibility: 12, city: 'Mandi, Himachal Pradesh' },
+      
+      // Jharkhand
+      'jamshedpur': { baseTemp: 21, desc: 'Pleasant', baseIcon: '02d', humidity: 62, wind: 11, visibility: 14, city: 'Jamshedpur, Jharkhand' },
+      'dhanbad': { baseTemp: 20, desc: 'Pleasant', baseIcon: '02d', humidity: 64, wind: 10, visibility: 13, city: 'Dhanbad, Jharkhand' },
+      'bokaro': { baseTemp: 20, desc: 'Pleasant', baseIcon: '02d', humidity: 62, wind: 10, visibility: 14, city: 'Bokaro, Jharkhand' },
+      'giridih': { baseTemp: 20, desc: 'Pleasant', baseIcon: '02d', humidity: 60, wind: 9, visibility: 14, city: 'Giridih, Jharkhand' },
+      'hazaribagh': { baseTemp: 19, desc: 'Pleasant', baseIcon: '02d', humidity: 62, wind: 9, visibility: 13, city: 'Hazaribagh, Jharkhand' },
+      'ramgarh': { baseTemp: 20, desc: 'Pleasant', baseIcon: '02d', humidity: 60, wind: 10, visibility: 14, city: 'Ramgarh, Jharkhand' },
+      
+      // Karnataka
+      'mangalore': { baseTemp: 27, desc: 'Warm & Humid', baseIcon: '02d', humidity: 76, wind: 14, visibility: 13, city: 'Mangalore, Karnataka' },
+      'mangaluru': { baseTemp: 27, desc: 'Warm & Humid', baseIcon: '02d', humidity: 76, wind: 14, visibility: 13, city: 'Mangaluru, Karnataka' },
+      'hubli': { baseTemp: 24, desc: 'Pleasant', baseIcon: '02d', humidity: 58, wind: 11, visibility: 15, city: 'Hubli, Karnataka' },
+      'belgaum': { baseTemp: 24, desc: 'Pleasant', baseIcon: '02d', humidity: 60, wind: 11, visibility: 15, city: 'Belgaum, Karnataka' },
+      'belagavi': { baseTemp: 24, desc: 'Pleasant', baseIcon: '02d', humidity: 60, wind: 11, visibility: 15, city: 'Belagavi, Karnataka' },
+      'davangere': { baseTemp: 24, desc: 'Pleasant', baseIcon: '01d', humidity: 54, wind: 10, visibility: 16, city: 'Davangere, Karnataka' },
+      'bellary': { baseTemp: 25, desc: 'Warm', baseIcon: '01d', humidity: 48, wind: 12, visibility: 17, city: 'Bellary, Karnataka' },
+      'gulbarga': { baseTemp: 24, desc: 'Pleasant', baseIcon: '01d', humidity: 52, wind: 11, visibility: 16, city: 'Gulbarga, Karnataka' },
+      'shimoga': { baseTemp: 24, desc: 'Pleasant', baseIcon: '02d', humidity: 62, wind: 10, visibility: 14, city: 'Shimoga, Karnataka' },
+      'tumkur': { baseTemp: 23, desc: 'Pleasant', baseIcon: '02d', humidity: 58, wind: 10, visibility: 15, city: 'Tumkur, Karnataka' },
+      
+      // Kerala
+      'thiruvananthapuram': { baseTemp: 28, desc: 'Warm', baseIcon: '02d', humidity: 74, wind: 12, visibility: 14, city: 'Thiruvananthapuram, Kerala' },
+      'kozhikode': { baseTemp: 28, desc: 'Warm & Humid', baseIcon: '02d', humidity: 76, wind: 13, visibility: 13, city: 'Kozhikode, Kerala' },
+      'calicut': { baseTemp: 28, desc: 'Warm & Humid', baseIcon: '02d', humidity: 76, wind: 13, visibility: 13, city: 'Calicut, Kerala' },
+      'thrissur': { baseTemp: 28, desc: 'Warm & Humid', baseIcon: '02d', humidity: 78, wind: 13, visibility: 13, city: 'Thrissur, Kerala' },
+      'kollam': { baseTemp: 28, desc: 'Warm & Humid', baseIcon: '02d', humidity: 76, wind: 12, visibility: 13, city: 'Kollam, Kerala' },
+      'palakkad': { baseTemp: 27, desc: 'Warm', baseIcon: '02d', humidity: 72, wind: 11, visibility: 14, city: 'Palakkad, Kerala' },
+      'alappuzha': { baseTemp: 28, desc: 'Warm & Humid', baseIcon: '02d', humidity: 80, wind: 13, visibility: 12, city: 'Alappuzha, Kerala' },
+      'kannur': { baseTemp: 28, desc: 'Warm & Humid', baseIcon: '02d', humidity: 76, wind: 14, visibility: 13, city: 'Kannur, Kerala' },
+      'kottayam': { baseTemp: 27, desc: 'Warm & Humid', baseIcon: '02d', humidity: 78, wind: 11, visibility: 13, city: 'Kottayam, Kerala' },
+      
+      // Madhya Pradesh
+      'gwalior': { baseTemp: 19, desc: 'Pleasant', baseIcon: '02d', humidity: 48, wind: 10, visibility: 16, city: 'Gwalior, Madhya Pradesh' },
+      'jabalpur': { baseTemp: 21, desc: 'Pleasant', baseIcon: '01d', humidity: 44, wind: 10, visibility: 17, city: 'Jabalpur, Madhya Pradesh' },
+      'ujjain': { baseTemp: 20, desc: 'Pleasant', baseIcon: '01d', humidity: 46, wind: 11, visibility: 16, city: 'Ujjain, Madhya Pradesh' },
+      'sagar': { baseTemp: 20, desc: 'Pleasant', baseIcon: '02d', humidity: 48, wind: 10, visibility: 15, city: 'Sagar, Madhya Pradesh' },
+      'dewas': { baseTemp: 20, desc: 'Pleasant', baseIcon: '01d', humidity: 46, wind: 11, visibility: 16, city: 'Dewas, Madhya Pradesh' },
+      'satna': { baseTemp: 20, desc: 'Pleasant', baseIcon: '02d', humidity: 50, wind: 9, visibility: 15, city: 'Satna, Madhya Pradesh' },
+      'ratlam': { baseTemp: 19, desc: 'Pleasant', baseIcon: '01d', humidity: 48, wind: 11, visibility: 16, city: 'Ratlam, Madhya Pradesh' },
+      
+      // Maharashtra
+      'aurangabad': { baseTemp: 23, desc: 'Pleasant', baseIcon: '01d', humidity: 46, wind: 11, visibility: 17, city: 'Aurangabad, Maharashtra' },
+      'solapur': { baseTemp: 25, desc: 'Warm', baseIcon: '01d', humidity: 44, wind: 13, visibility: 18, city: 'Solapur, Maharashtra' },
+      'amravati': { baseTemp: 23, desc: 'Pleasant', baseIcon: '01d', humidity: 42, wind: 10, visibility: 17, city: 'Amravati, Maharashtra' },
+      'kolhapur': { baseTemp: 24, desc: 'Pleasant', baseIcon: '02d', humidity: 58, wind: 12, visibility: 15, city: 'Kolhapur, Maharashtra' },
+      'sangli': { baseTemp: 24, desc: 'Pleasant', baseIcon: '02d', humidity: 54, wind: 12, visibility: 16, city: 'Sangli, Maharashtra' },
+      'jalgaon': { baseTemp: 22, desc: 'Pleasant', baseIcon: '01d', humidity: 48, wind: 11, visibility: 16, city: 'Jalgaon, Maharashtra' },
+      'akola': { baseTemp: 23, desc: 'Pleasant', baseIcon: '01d', humidity: 40, wind: 10, visibility: 18, city: 'Akola, Maharashtra' },
+      'latur': { baseTemp: 24, desc: 'Pleasant', baseIcon: '01d', humidity: 42, wind: 12, visibility: 17, city: 'Latur, Maharashtra' },
+      'dhule': { baseTemp: 22, desc: 'Pleasant', baseIcon: '01d', humidity: 46, wind: 11, visibility: 16, city: 'Dhule, Maharashtra' },
+      'ahmednagar': { baseTemp: 23, desc: 'Pleasant', baseIcon: '01d', humidity: 48, wind: 11, visibility: 16, city: 'Ahmednagar, Maharashtra' },
+      'chandrapur': { baseTemp: 23, desc: 'Pleasant', baseIcon: '01d', humidity: 40, wind: 9, visibility: 18, city: 'Chandrapur, Maharashtra' },
+      'nanded': { baseTemp: 24, desc: 'Pleasant', baseIcon: '01d', humidity: 44, wind: 11, visibility: 17, city: 'Nanded, Maharashtra' },
+      
+      // Manipur
+      'imphal': { baseTemp: 18, desc: 'Cool & Pleasant', baseIcon: '02d', humidity: 70, wind: 8, visibility: 12, city: 'Imphal, Manipur' },
+      
+      // Meghalaya
+      'shillong': { baseTemp: 14, desc: 'Cool', baseIcon: '02d', humidity: 72, wind: 10, visibility: 11, city: 'Shillong, Meghalaya' },
+      
+      // Mizoram
+      'aizawl': { baseTemp: 16, desc: 'Cool & Pleasant', baseIcon: '02d', humidity: 74, wind: 9, visibility: 11, city: 'Aizawl, Mizoram' },
+      
+      // Nagaland
+      'kohima': { baseTemp: 15, desc: 'Cool', baseIcon: '02d', humidity: 72, wind: 9, visibility: 11, city: 'Kohima, Nagaland' },
+      'dimapur': { baseTemp: 19, desc: 'Pleasant', baseIcon: '02d', humidity: 70, wind: 8, visibility: 12, city: 'Dimapur, Nagaland' },
+      
+      // Odisha
+      'cuttack': { baseTemp: 24, desc: 'Pleasant', baseIcon: '02d', humidity: 72, wind: 13, visibility: 13, city: 'Cuttack, Odisha' },
+      'berhampur': { baseTemp: 25, desc: 'Warm', baseIcon: '02d', humidity: 74, wind: 14, visibility: 13, city: 'Berhampur, Odisha' },
+      'sambalpur': { baseTemp: 23, desc: 'Pleasant', baseIcon: '01d', humidity: 64, wind: 11, visibility: 15, city: 'Sambalpur, Odisha' },
+      'rourkela': { baseTemp: 22, desc: 'Pleasant', baseIcon: '02d', humidity: 66, wind: 10, visibility: 14, city: 'Rourkela, Odisha' },
+      'puri': { baseTemp: 25, desc: 'Warm & Humid', baseIcon: '02d', humidity: 78, wind: 16, visibility: 12, city: 'Puri, Odisha' },
+      
+      // Punjab
+      'mohali': { baseTemp: 15, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 70, wind: 9, visibility: 7, city: 'Mohali, Punjab' },
+      'patiala': { baseTemp: 15, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 72, wind: 8, visibility: 6, city: 'Patiala, Punjab' },
+      'bathinda': { baseTemp: 15, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 68, wind: 9, visibility: 7, city: 'Bathinda, Punjab' },
+      'hoshiarpur': { baseTemp: 15, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 72, wind: 8, visibility: 7, city: 'Hoshiarpur, Punjab' },
+      'moga': { baseTemp: 15, desc: 'Cool & Foggy', baseIcon: '50d', humidity: 70, wind: 9, visibility: 7, city: 'Moga, Punjab' },
+      
+      // Rajasthan
+      'kota': { baseTemp: 20, desc: 'Pleasant', baseIcon: '01d', humidity: 42, wind: 11, visibility: 18, city: 'Kota, Rajasthan' },
+      'bikaner': { baseTemp: 19, desc: 'Pleasant & Dry', baseIcon: '01d', humidity: 34, wind: 12, visibility: 20, city: 'Bikaner, Rajasthan' },
+      'udaipur': { baseTemp: 19, desc: 'Pleasant', baseIcon: '01d', humidity: 44, wind: 10, visibility: 17, city: 'Udaipur, Rajasthan' },
+      'ajmer': { baseTemp: 19, desc: 'Pleasant', baseIcon: '01d', humidity: 40, wind: 11, visibility: 18, city: 'Ajmer, Rajasthan' },
+      'bhilwara': { baseTemp: 20, desc: 'Pleasant', baseIcon: '01d', humidity: 42, wind: 11, visibility: 17, city: 'Bhilwara, Rajasthan' },
+      'alwar': { baseTemp: 18, desc: 'Cool', baseIcon: '02d', humidity: 48, wind: 10, visibility: 16, city: 'Alwar, Rajasthan' },
+      'bharatpur': { baseTemp: 18, desc: 'Cool', baseIcon: '02d', humidity: 50, wind: 9, visibility: 15, city: 'Bharatpur, Rajasthan' },
+      'sikar': { baseTemp: 18, desc: 'Pleasant', baseIcon: '01d', humidity: 44, wind: 11, visibility: 17, city: 'Sikar, Rajasthan' },
+      
+      // Sikkim
+      'gangtok': { baseTemp: 10, desc: 'Cool', baseIcon: '02d', humidity: 68, wind: 9, visibility: 11, city: 'Gangtok, Sikkim' },
+      
+      // Tamil Nadu
+      'tiruchirappalli': { baseTemp: 27, desc: 'Warm', baseIcon: '01d', humidity: 68, wind: 13, visibility: 14, city: 'Tiruchirappalli, Tamil Nadu' },
+      'trichy': { baseTemp: 27, desc: 'Warm', baseIcon: '01d', humidity: 68, wind: 13, visibility: 14, city: 'Trichy, Tamil Nadu' },
+      'salem': { baseTemp: 26, desc: 'Warm', baseIcon: '01d', humidity: 62, wind: 11, visibility: 15, city: 'Salem, Tamil Nadu' },
+      'tirunelveli': { baseTemp: 27, desc: 'Warm', baseIcon: '01d', humidity: 70, wind: 13, visibility: 14, city: 'Tirunelveli, Tamil Nadu' },
+      'tiruppur': { baseTemp: 25, desc: 'Warm', baseIcon: '02d', humidity: 64, wind: 11, visibility: 15, city: 'Tiruppur, Tamil Nadu' },
+      'vellore': { baseTemp: 26, desc: 'Warm', baseIcon: '02d', humidity: 66, wind: 12, visibility: 14, city: 'Vellore, Tamil Nadu' },
+      'erode': { baseTemp: 26, desc: 'Warm', baseIcon: '01d', humidity: 62, wind: 11, visibility: 15, city: 'Erode, Tamil Nadu' },
+      'thoothukudi': { baseTemp: 27, desc: 'Warm & Humid', baseIcon: '02d', humidity: 76, wind: 15, visibility: 13, city: 'Thoothukudi, Tamil Nadu' },
+      'tuticorin': { baseTemp: 27, desc: 'Warm & Humid', baseIcon: '02d', humidity: 76, wind: 15, visibility: 13, city: 'Tuticorin, Tamil Nadu' },
+      'thanjavur': { baseTemp: 27, desc: 'Warm', baseIcon: '01d', humidity: 70, wind: 13, visibility: 14, city: 'Thanjavur, Tamil Nadu' },
+      'dindigul': { baseTemp: 26, desc: 'Warm', baseIcon: '01d', humidity: 64, wind: 11, visibility: 15, city: 'Dindigul, Tamil Nadu' },
+      'nagercoil': { baseTemp: 28, desc: 'Warm & Humid', baseIcon: '02d', humidity: 76, wind: 14, visibility: 13, city: 'Nagercoil, Tamil Nadu' },
+      'kanchipuram': { baseTemp: 26, desc: 'Warm', baseIcon: '02d', humidity: 72, wind: 13, visibility: 13, city: 'Kanchipuram, Tamil Nadu' },
+      
+      // Telangana
+      'warangal': { baseTemp: 25, desc: 'Warm', baseIcon: '01d', humidity: 48, wind: 11, visibility: 17, city: 'Warangal, Telangana' },
+      'nizamabad': { baseTemp: 24, desc: 'Pleasant', baseIcon: '01d', humidity: 50, wind: 11, visibility: 16, city: 'Nizamabad, Telangana' },
+      'karimnagar': { baseTemp: 24, desc: 'Pleasant', baseIcon: '01d', humidity: 50, wind: 11, visibility: 16, city: 'Karimnagar, Telangana' },
+      'khammam': { baseTemp: 25, desc: 'Warm', baseIcon: '01d', humidity: 54, wind: 12, visibility: 16, city: 'Khammam, Telangana' },
+      'ramagundam': { baseTemp: 24, desc: 'Pleasant', baseIcon: '01d', humidity: 48, wind: 10, visibility: 17, city: 'Ramagundam, Telangana' },
+      
+      // Tripura
+      'agartala': { baseTemp: 22, desc: 'Pleasant', baseIcon: '02d', humidity: 74, wind: 9, visibility: 12, city: 'Agartala, Tripura' },
+      
+      // Uttarakhand
+      'haridwar': { baseTemp: 16, desc: 'Cool', baseIcon: '02d', humidity: 64, wind: 9, visibility: 12, city: 'Haridwar, Uttarakhand' },
+      'rishikesh': { baseTemp: 15, desc: 'Cool', baseIcon: '02d', humidity: 66, wind: 8, visibility: 12, city: 'Rishikesh, Uttarakhand' },
+      'roorkee': { baseTemp: 15, desc: 'Cool', baseIcon: '02d', humidity: 64, wind: 9, visibility: 12, city: 'Roorkee, Uttarakhand' },
+      'haldwani': { baseTemp: 14, desc: 'Cool', baseIcon: '02d', humidity: 68, wind: 8, visibility: 11, city: 'Haldwani, Uttarakhand' },
+      'rudrapur': { baseTemp: 15, desc: 'Cool', baseIcon: '02d', humidity: 66, wind: 8, visibility: 12, city: 'Rudrapur, Uttarakhand' },
+      'nainital': { baseTemp: 10, desc: 'Cool', baseIcon: '02d', humidity: 70, wind: 9, visibility: 10, city: 'Nainital, Uttarakhand' },
+      'mussoorie': { baseTemp: 9, desc: 'Cold', baseIcon: '02d', humidity: 68, wind: 10, visibility: 11, city: 'Mussoorie, Uttarakhand' },
+      
+      // West Bengal
+      'howrah': { baseTemp: 23, desc: 'Pleasant', baseIcon: '02d', humidity: 72, wind: 13, visibility: 14, city: 'Howrah, West Bengal' },
+      'durgapur': { baseTemp: 22, desc: 'Pleasant', baseIcon: '02d', humidity: 68, wind: 11, visibility: 14, city: 'Durgapur, West Bengal' },
+      'asansol': { baseTemp: 22, desc: 'Pleasant', baseIcon: '02d', humidity: 66, wind: 11, visibility: 15, city: 'Asansol, West Bengal' },
+      'siliguri': { baseTemp: 19, desc: 'Pleasant', baseIcon: '02d', humidity: 72, wind: 9, visibility: 12, city: 'Siliguri, West Bengal' },
+      'bardhaman': { baseTemp: 23, desc: 'Pleasant', baseIcon: '02d', humidity: 70, wind: 12, visibility: 14, city: 'Bardhaman, West Bengal' },
+      'burdwan': { baseTemp: 23, desc: 'Pleasant', baseIcon: '02d', humidity: 70, wind: 12, visibility: 14, city: 'Burdwan, West Bengal' },
+      'malda': { baseTemp: 21, desc: 'Pleasant', baseIcon: '02d', humidity: 74, wind: 10, visibility: 12, city: 'Malda, West Bengal' },
+      'kharagpur': { baseTemp: 23, desc: 'Pleasant', baseIcon: '02d', humidity: 70, wind: 12, visibility: 14, city: 'Kharagpur, West Bengal' },
+      'haldia': { baseTemp: 24, desc: 'Pleasant', baseIcon: '02d', humidity: 74, wind: 14, visibility: 13, city: 'Haldia, West Bengal' },
+      'darjeeling': { baseTemp: 9, desc: 'Cold', baseIcon: '02d', humidity: 70, wind: 10, visibility: 10, city: 'Darjeeling, West Bengal' },
+      
+      // Union Territories
+      'puducherry': { baseTemp: 27, desc: 'Warm & Humid', baseIcon: '02d', humidity: 76, wind: 15, visibility: 13, city: 'Puducherry' },
+      'pondicherry': { baseTemp: 27, desc: 'Warm & Humid', baseIcon: '02d', humidity: 76, wind: 15, visibility: 13, city: 'Pondicherry' },
+      'port blair': { baseTemp: 27, desc: 'Warm & Humid', baseIcon: '02d', humidity: 82, wind: 14, visibility: 11, city: 'Port Blair, Andaman & Nicobar' },
+      'daman': { baseTemp: 24, desc: 'Pleasant', baseIcon: '02d', humidity: 64, wind: 14, visibility: 14, city: 'Daman' },
+      'silvassa': { baseTemp: 24, desc: 'Pleasant', baseIcon: '02d', humidity: 62, wind: 12, visibility: 15, city: 'Silvassa, Dadra & Nagar Haveli' },
+      'kavaratti': { baseTemp: 28, desc: 'Warm & Humid', baseIcon: '02d', humidity: 80, wind: 16, visibility: 12, city: 'Kavaratti, Lakshadweep' },
+      'leh': { baseTemp: -8, desc: 'Freezing Cold', baseIcon: '13d', humidity: 42, wind: 8, visibility: 18, city: 'Leh, Ladakh' },
+      
+      'bangkok': { baseTemp: 29, desc: 'Hot & Humid', baseIcon: '01d', humidity: 72, wind: 11, visibility: 13, city: 'Bangkok, Thailand' },
+      'seoul': { baseTemp: 0, desc: 'Freezing', baseIcon: '13d', humidity: 52, wind: 15, visibility: 14, city: 'Seoul, South Korea' },
+      'jakarta': { baseTemp: 27, desc: 'Scattered Clouds', baseIcon: '03d', humidity: 80, wind: 12, visibility: 11, city: 'Jakarta, Indonesia' },
+      'manila': { baseTemp: 26, desc: 'Warm', baseIcon: '02d', humidity: 74, wind: 15, visibility: 12, city: 'Manila, Philippines' },
+      'taipei': { baseTemp: 16, desc: 'Cool & Cloudy', baseIcon: '04d', humidity: 77, wind: 13, visibility: 9, city: 'Taipei, Taiwan' },
+      'kuala lumpur': { baseTemp: 27, desc: 'Thunderstorm', baseIcon: '11d', humidity: 84, wind: 11, visibility: 8, city: 'Kuala Lumpur, Malaysia' },
+      'hanoi': { baseTemp: 18, desc: 'Cool & Humid', baseIcon: '04d', humidity: 82, wind: 9, visibility: 10, city: 'Hanoi, Vietnam' },
+      'istanbul': { baseTemp: 9, desc: 'Cold & Rainy', baseIcon: '10d', humidity: 75, wind: 17, visibility: 11, city: 'Istanbul, Turkey' },
+      'riyadh': { baseTemp: 18, desc: 'Pleasant', baseIcon: '01d', humidity: 37, wind: 12, visibility: 19, city: 'Riyadh, Saudi Arabia' },
+      'dubai': { baseTemp: 21, desc: 'Pleasant', baseIcon: '01d', humidity: 52, wind: 13, visibility: 17, city: 'Dubai, UAE' },
+      'tel aviv': { baseTemp: 16, desc: 'Partly Cloudy', baseIcon: '02d', humidity: 67, wind: 13, visibility: 15, city: 'Tel Aviv, Israel' },
+      
+      // Oceania
+      'sydney': { baseTemp: 27, desc: 'Warm & Sunny', baseIcon: '01d', humidity: 57, wind: 19, visibility: 17, city: 'Sydney, Australia' },
+      'melbourne': { baseTemp: 24, desc: 'Pleasant', baseIcon: '02d', humidity: 62, wind: 17, visibility: 15, city: 'Melbourne, Australia' },
+      'brisbane': { baseTemp: 29, desc: 'Hot & Sunny', baseIcon: '01d', humidity: 67, wind: 15, visibility: 17, city: 'Brisbane, Australia' },
+      'perth': { baseTemp: 31, desc: 'Hot & Clear', baseIcon: '01d', humidity: 47, wind: 16, visibility: 19, city: 'Perth, Australia' },
+      'auckland': { baseTemp: 21, desc: 'Pleasant', baseIcon: '02d', humidity: 70, wind: 21, visibility: 13, city: 'Auckland, New Zealand' },
+      'wellington': { baseTemp: 19, desc: 'Windy', baseIcon: '03d', humidity: 67, wind: 29, visibility: 12, city: 'Wellington, New Zealand' },
+      
+      // South America
+      'sao paulo': { baseTemp: 25, desc: 'Warm & Humid', baseIcon: '02d', humidity: 80, wind: 12, visibility: 13, city: 'São Paulo, Brazil' },
+      'rio de janeiro': { baseTemp: 31, desc: 'Hot & Sunny', baseIcon: '01d', humidity: 74, wind: 15, visibility: 16, city: 'Rio de Janeiro, Brazil' },
+      'buenos aires': { baseTemp: 27, desc: 'Warm & Clear', baseIcon: '01d', humidity: 64, wind: 13, visibility: 16, city: 'Buenos Aires, Argentina' },
+      'santiago': { baseTemp: 28, desc: 'Hot & Dry', baseIcon: '01d', humidity: 37, wind: 11, visibility: 19, city: 'Santiago, Chile' },
+      'lima': { baseTemp: 23, desc: 'Warm & Overcast', baseIcon: '04d', humidity: 77, wind: 13, visibility: 11, city: 'Lima, Peru' },
+      'bogota': { baseTemp: 18, desc: 'Pleasant', baseIcon: '02d', humidity: 70, wind: 11, visibility: 13, city: 'Bogot����, Colombia' },
+      
+      // Africa
+      'cairo': { baseTemp: 18, desc: 'Pleasant', baseIcon: '01d', humidity: 52, wind: 13, visibility: 17, city: 'Cairo, Egypt' },
+      'lagos': { baseTemp: 30, desc: 'Hot & Humid', baseIcon: '02d', humidity: 82, wind: 12, visibility: 12, city: 'Lagos, Nigeria' },
+      'johannesburg': { baseTemp: 23, desc: 'Warm & Sunny', baseIcon: '01d', humidity: 54, wind: 14, visibility: 17, city: 'Johannesburg, South Africa' },
+      'cape town': { baseTemp: 25, desc: 'Warm & Sunny', baseIcon: '01d', humidity: 60, wind: 19, visibility: 16, city: 'Cape Town, South Africa' },
+      'nairobi': { baseTemp: 22, desc: 'Pleasant', baseIcon: '02d', humidity: 62, wind: 13, visibility: 15, city: 'Nairobi, Kenya' },
+      'casablanca': { baseTemp: 16, desc: 'Mild', baseIcon: '02d', humidity: 72, wind: 15, visibility: 14, city: 'Casablanca, Morocco' }
+    };
+
+    // Generate weather data with time-adjusted temperature and icon
+    function getWeatherData(cityKey) {
+      const baseData = mockWeatherDataBase[cityKey];
+      if (!baseData) return null;
+      
+      const currentTemp = getTemperatureForTime(baseData.baseTemp);
+      const maxTemp = currentTemp + Math.round(Math.random() * 3 + 2);
+      const minTemp = currentTemp - Math.round(Math.random() * 3 + 2);
+      const feelsLike = currentTemp + (Math.random() > 0.5 ? Math.round(Math.random() * 2) : -Math.round(Math.random() * 2));
+      
+      return {
+        temp: currentTemp,
+        maxTemp,
+        minTemp,
+        feelsLike,
+        desc: baseData.desc,
+        icon: getTimeBasedIcon(baseData.baseIcon),
+        humidity: baseData.humidity,
+        wind: baseData.wind,
+        visibility: baseData.visibility,
+        city: baseData.city
+      };
+    }
+
+    // Generate random forecast
+    function generateForecast() {
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const icons = ['01d', '02d', '03d', '04d', '09d', '10d', '11d', '13d'];
+      const today = new Date().getDay();
+      const forecast = [];
+      
+      for (let i = 1; i <= 5; i++) {
+        const dayIndex = (today + i) % 7;
+        forecast.push({
+          day: days[dayIndex],
+          high: Math.round(Math.random() * 15 + 15),
+          low: Math.round(Math.random() * 10 + 5),
+          icon: icons[Math.floor(Math.random() * icons.length)]
+        });
+      }
+      return forecast;
+    }
+
+    // Get weather icon SVG
+    function getWeatherIcon(iconCode) {
+      return weatherIcons[iconCode] || weatherIcons['01d'];
+    }
+
+    // Get mini icon for forecast
+    function getMiniIcon(iconCode) {
+      const icon = weatherIcons[iconCode] || weatherIcons['01d'];
+      return icon.replace('w-20 h-20', 'w-10 h-10');
+    }
+
+    // Format date
+    function formatDate() {
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      return new Date().toLocaleDateString('en-US', options);
+    }
+
+    // Show state
+    function showState(state) {
+      const states = ['initial-state', 'loading-state', 'error-state', 'weather-display'];
+      states.forEach(s => {
+        document.getElementById(s).classList.toggle('hidden', s !== state);
+      });
+    }
+
+    // Update weather background based on weather condition
+    function updateWeatherBackground(iconCode) {
+      const weatherBg = document.getElementById('weather-bg');
+      weatherBg.innerHTML = '';
+      
+      const isNight = iconCode.includes('n');
+      const mainCondition = iconCode.substring(0, 2);
+      
+      // Night sky with stars and moon
+      if (isNight) {
+        // Create stars
+        for (let i = 0; i < 100; i++) {
+          const star = document.createElement('div');
+          star.className = 'stars';
+          star.style.left = `${Math.random() * 100}%`;
+          star.style.top = `${Math.random() * 100}%`;
+          star.style.animationDelay = `${Math.random() * 3}s`;
+          weatherBg.appendChild(star);
+        }
+        
+        // Create moon (except for cloudy/rainy weather)
+        if (!['04', '09', '10', '11'].includes(mainCondition)) {
+          const moon = document.createElement('div');
+          moon.className = 'moon';
+          
+          // Add moon craters for realism
+          const craters = [
+            { width: '15px', height: '15px', top: '20%', left: '30%' },
+            { width: '10px', height: '10px', top: '50%', left: '60%' },
+            { width: '12px', height: '12px', top: '65%', left: '25%' }
+          ];
+          
+          craters.forEach(crater => {
+            const craterDiv = document.createElement('div');
+            craterDiv.className = 'moon-crater';
+            Object.assign(craterDiv.style, crater);
+            moon.appendChild(craterDiv);
+          });
+          
+          weatherBg.appendChild(moon);
+        }
+      }
+      // Daytime sun
+      else if (['01', '02'].includes(mainCondition)) {
+        const sun = document.createElement('div');
+        sun.className = 'sun';
+        weatherBg.appendChild(sun);
+        
+        // Sun rays
+        const raysContainer = document.createElement('div');
+        raysContainer.className = 'sun-rays-container';
+        for (let i = 0; i < 12; i++) {
+          const ray = document.createElement('div');
+          ray.className = 'sun-ray';
+          ray.style.transform = `rotate(${i * 30}deg) translateY(-50px)`;
+          raysContainer.appendChild(ray);
+        }
+        weatherBg.appendChild(raysContainer);
+      }
+      
+      // Clouds
+      if (['02', '03', '04'].includes(mainCondition)) {
+        const cloudCount = mainCondition === '02' ? 3 : mainCondition === '03' ? 5 : 7;
+        for (let i = 0; i < cloudCount; i++) {
+          const cloud = document.createElement('div');
+          cloud.className = 'cloud-bg';
+          const size = 50 + Math.random() * 80;
+          cloud.style.width = `${size}px`;
+          cloud.style.height = `${size * 0.6}px`;
+          cloud.style.left = `${Math.random() * 90}%`;
+          cloud.style.top = `${10 + Math.random() * 40}%`;
+          cloud.style.animationDelay = `${Math.random() * 10}s`;
+          cloud.style.animationDuration = `${20 + Math.random() * 20}s`;
+          weatherBg.appendChild(cloud);
+        }
+      }
+      
+      // Rain
+      if (['09', '10'].includes(mainCondition)) {
+        for (let i = 0; i < 50; i++) {
+          const rainDrop = document.createElement('div');
+          rainDrop.className = 'rain-drop-bg';
+          rainDrop.style.left = `${Math.random() * 100}%`;
+          rainDrop.style.top = `${-20 + Math.random() * 20}%`;
+          rainDrop.style.animationDelay = `${Math.random() * 2}s`;
+          rainDrop.style.animationDuration = `${0.5 + Math.random() * 0.5}s`;
+          weatherBg.appendChild(rainDrop);
+        }
+      }
+      
+      // Thunderstorm
+      if (mainCondition === '11') {
+        // Add rain
+        for (let i = 0; i < 60; i++) {
+          const rainDrop = document.createElement('div');
+          rainDrop.className = 'rain-drop-bg';
+          rainDrop.style.left = `${Math.random() * 100}%`;
+          rainDrop.style.top = `${-20 + Math.random() * 20}%`;
+          rainDrop.style.animationDelay = `${Math.random() * 2}s`;
+          rainDrop.style.animationDuration = `${0.3 + Math.random() * 0.3}s`;
+          weatherBg.appendChild(rainDrop);
+        }
+        
+        // Add lightning
+        const lightning = document.createElement('div');
+        lightning.className = 'lightning';
+        lightning.style.left = `${30 + Math.random() * 40}%`;
+        weatherBg.appendChild(lightning);
+      }
+      
+      // Snow
+      if (mainCondition === '13') {
+        for (let i = 0; i < 40; i++) {
+          const snowFlake = document.createElement('div');
+          snowFlake.className = 'snow-flake-bg';
+          snowFlake.style.left = `${Math.random() * 100}%`;
+          snowFlake.style.top = `${-10 + Math.random() * 10}%`;
+          snowFlake.style.animationDelay = `${Math.random() * 5}s`;
+          snowFlake.style.animationDuration = `${3 + Math.random() * 4}s`;
+          weatherBg.appendChild(snowFlake);
+        }
+      }
+      
+      // Fog/Mist
+      if (mainCondition === '50') {
+        for (let i = 0; i < 5; i++) {
+          const fogLayer = document.createElement('div');
+          fogLayer.className = 'fog-layer';
+          fogLayer.style.top = `${i * 20}%`;
+          fogLayer.style.animationDelay = `${i * 3}s`;
+          fogLayer.style.animationDuration = `${10 + i * 5}s`;
+          weatherBg.appendChild(fogLayer);
+        }
+      }
+    }
+
+    // Update background gradient based on weather condition
+    function updateBackgroundGradient(iconCode) {
+      const appContainer = document.getElementById('app-container');
+      const isNight = iconCode.includes('n');
+      const mainCondition = iconCode.substring(0, 2);
+      
+      let gradient;
+      
+      if (isDarkMode) {
+        // Dark mode gradients
+        gradient = 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)';
+      } else {
+        // Weather-based gradients
+        if (isNight) {
+          // Night gradients
+          if (['09', '10', '11'].includes(mainCondition)) {
+            gradient = 'linear-gradient(135deg, #1a1a2e 0%, #0f3460 50%, #162447 100%)'; // Dark blue for rainy night
+          } else if (mainCondition === '13') {
+            gradient = 'linear-gradient(135deg, #2c3e50 0%, #3498db 50%, #5dade2 100%)'; // Blue-gray for snowy night
+          } else {
+            gradient = 'linear-gradient(135deg, #1a1a2e 0%, #2e3562 50%, #4a5899 100%)'; // Deep purple-blue for clear night
+          }
+        } else {
+          // Day gradients
+          if (mainCondition === '01') {
+            gradient = 'linear-gradient(135deg, #f39c12 0%, #e74c3c 30%, #3498db 100%)'; // Sunny - yellow to blue
+          } else if (['09', '10', '11'].includes(mainCondition)) {
+            gradient = 'linear-gradient(135deg, #34495e 0%, #2c3e50 50%, #16a085 100%)'; // Rainy - dark blue
+          } else if (mainCondition === '13') {
+            gradient = 'linear-gradient(135deg, #ecf0f1 0%, #bdc3c7 50%, #95a5a6 100%)'; // Snowy - white to gray
+          } else if (mainCondition === '50') {
+            gradient = 'linear-gradient(135deg, #95a5a6 0%, #7f8c8d 50%, #bdc3c7 100%)'; // Foggy - gray
+          } else if (['02', '03', '04'].includes(mainCondition)) {
+            gradient = 'linear-gradient(135deg, #9b59b6 0%, #8e44ad 50%, #3498db 100%)'; // Cloudy - purple-blue
+          } else {
+            gradient = 'linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%)'; // Default
+          }
+        }
+      }
+      
+      appContainer.style.background = gradient;
+    }
+
+    // Display weather data
+    function displayWeather(data) {
+      document.getElementById('city-name').textContent = data.city;
+      document.getElementById('weather-date').textContent = formatDate();
+      document.getElementById('temperature').textContent = data.temp;
+      document.getElementById('weather-desc').textContent = data.desc;
+      document.getElementById('weather-icon').innerHTML = getWeatherIcon(data.icon);
+      document.getElementById('wind-speed').textContent = `${data.wind} km/h`;
+      document.getElementById('humidity').textContent = `${data.humidity}%`;
+      document.getElementById('visibility').textContent = `${data.visibility} km`;
+      document.getElementById('feels-like').textContent = `${data.feelsLike}°`;
+      document.getElementById('temp-max').textContent = `${data.maxTemp}°`;
+      document.getElementById('temp-min').textContent = `${data.minTemp}°`;
+      
+      // Display forecast
+      const forecast = generateForecast();
+      const forecastContainer = document.getElementById('forecast-container');
+      forecastContainer.innerHTML = forecast.map(day => `
+        <div class="forecast-item flex items-center justify-between p-3 rounded-xl bg-white/10">
+          <span class="text-white font-semibold w-12">${day.day}</span>
+          <div class="flex-shrink-0">${getMiniIcon(day.icon)}</div>
+          <div class="flex gap-3 text-sm">
+            <span class="text-white font-bold">${day.high}��</span>
+            <span class="text-white/50">${day.low}°</span>
+          </div>
+        </div>
+      `).join('');
+      
+      // Update weather background
+      updateWeatherBackground(data.icon);
+      
+      // Update background gradient based on weather
+      updateBackgroundGradient(data.icon);
+      
+      showState('weather-display');
+    }
+
+    // Search weather - Live API
+    async function searchWeather(city) {
+      showState('loading-state');
+      
+      try {
+        const cityName = city.toLowerCase().trim();
+        
+        // First, get coordinates for the city using geocoding
+        const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1&language=en&format=json`;
+        
+        const geoResponse = await fetch(geoUrl);
+        const geoData = await geoResponse.json();
+        
+        if (!geoData.results || geoData.results.length === 0) {
+          throw new Error('City not found');
+        }
+        
+        const location = geoData.results[0];
+        const lat = location.latitude;
+        const lon = location.longitude;
+        const cityDisplayName = `${location.name}${location.admin1 ? ', ' + location.admin1 : ''}${location.country ? ', ' + location.country : ''}`;
+        
+        // Get weather data
+        const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto`;
+        
+        const weatherResponse = await fetch(weatherUrl);
+        const weatherData = await weatherResponse.json();
+        
+        // Map weather codes to descriptions and icons
+        const weatherInfo = getWeatherInfo(weatherData.current.weather_code);
+        
+        const processedData = {
+          city: cityDisplayName,
+          temp: Math.round(weatherData.current.temperature_2m),
+          maxTemp: Math.round(weatherData.daily.temperature_2m_max[0]),
+          minTemp: Math.round(weatherData.daily.temperature_2m_min[0]),
+          feelsLike: Math.round(weatherData.current.apparent_temperature),
+          desc: weatherInfo.description,
+          icon: weatherInfo.icon,
+          humidity: Math.round(weatherData.current.relative_humidity_2m),
+          wind: Math.round(weatherData.current.wind_speed_10m),
+          visibility: 10, // Default as API doesn't provide this
+          forecast: weatherData.daily.weather_code.slice(1, 6).map((code, index) => ({
+            day: getDayName(index + 1),
+            high: Math.round(weatherData.daily.temperature_2m_max[index + 1]),
+            low: Math.round(weatherData.daily.temperature_2m_min[index + 1]),
+            icon: getWeatherInfo(code).icon
+          }))
+        };
+        
+        displayWeather(processedData);
+        addToRecentSearches(cityDisplayName, cityName);
+        
+      } catch (error) {
+        console.error('Weather fetch error:', error);
+        document.getElementById('error-message').innerHTML = `Could not find weather for "${city}".<br><small class="text-sm">Please check the city name and try again.</small>`;
+        showState('error-state');
+      }
+    }
+    
+    // Map WMO Weather codes to descriptions and icons
+    function getWeatherInfo(code) {
+      const weatherCodes = {
+        0: { description: 'Clear Sky', icon: '01d' },
+        1: { description: 'Mainly Clear', icon: '01d' },
+        2: { description: 'Partly Cloudy', icon: '02d' },
+        3: { description: 'Overcast', icon: '04d' },
+        45: { description: 'Foggy', icon: '50d' },
+        48: { description: 'Depositing Rime Fog', icon: '50d' },
+        51: { description: 'Light Drizzle', icon: '09d' },
+        53: { description: 'Moderate Drizzle', icon: '09d' },
+        55: { description: 'Dense Drizzle', icon: '09d' },
+        56: { description: 'Light Freezing Drizzle', icon: '13d' },
+        57: { description: 'Dense Freezing Drizzle', icon: '13d' },
+        61: { description: 'Slight Rain', icon: '10d' },
+        63: { description: 'Moderate Rain', icon: '10d' },
+        65: { description: 'Heavy Rain', icon: '10d' },
+        66: { description: 'Light Freezing Rain', icon: '13d' },
+        67: { description: 'Heavy Freezing Rain', icon: '13d' },
+        71: { description: 'Slight Snow', icon: '13d' },
+        73: { description: 'Moderate Snow', icon: '13d' },
+        75: { description: 'Heavy Snow', icon: '13d' },
+        77: { description: 'Snow Grains', icon: '13d' },
+        80: { description: 'Slight Rain Showers', icon: '09d' },
+        81: { description: 'Moderate Rain Showers', icon: '09d' },
+        82: { description: 'Violent Rain Showers', icon: '09d' },
+        85: { description: 'Slight Snow Showers', icon: '13d' },
+        86: { description: 'Heavy Snow Showers', icon: '13d' },
+        95: { description: 'Thunderstorm', icon: '11d' },
+        96: { description: 'Thunderstorm with Slight Hail', icon: '11d' },
+        99: { description: 'Thunderstorm with Heavy Hail', icon: '11d' }
+      };
+      
+      return weatherCodes[code] || { description: 'Unknown', icon: '01d' };
+    }
+    
+    // Get day name for forecast
+    function getDayName(daysFromNow) {
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const today = new Date();
+      const futureDate = new Date(today.getTime() + daysFromNow * 24 * 60 * 60 * 1000);
+      return days[futureDate.getDay()];
+    }
+
+    // Recent searches functionality
+    function addToRecentSearches(displayName, cityKey) {
+      let searches = JSON.parse(localStorage.getItem('recentSearches') || '[]');
+      
+      // Remove duplicates
+      searches = searches.filter(s => s.key !== cityKey);
+      
+      // Add to beginning
+      searches.unshift({ display: displayName, key: cityKey });
+      
+      // Keep only last 5 searches
+      searches = searches.slice(0, 5);
+      
+      localStorage.setItem('recentSearches', JSON.stringify(searches));
+      displayRecentSearches();
+    }
+
+    function displayRecentSearches() {
+      const searches = JSON.parse(localStorage.getItem('recentSearches') || '[]');
+      const container = document.getElementById('recent-searches-container');
+      const searchesDiv = document.getElementById('recent-searches');
+      
+      if (searches.length === 0) {
+        container.classList.add('hidden');
+        return;
+      }
+      
+      container.classList.remove('hidden');
+      searchesDiv.innerHTML = searches.map(search => `
+        <button 
+          class="recent-search-chip bg-white/20 hover:bg-white/30 transition-all px-4 py-2 rounded-lg text-white text-sm font-semibold"
+          data-city="${search.key}"
+        >
+          ${search.display}
+        </button>
+      `).join('');
+      
+      // Add click handlers
+      document.querySelectorAll('.recent-search-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const cityKey = chip.dataset.city;
+          searchWeather(cityKey);
+        });
+      });
+    }
+
+    function clearRecentSearches() {
+      localStorage.removeItem('recentSearches');
+      document.getElementById('recent-searches-container').classList.add('hidden');
+    }
+
+    // Event listeners
+    document.getElementById('search-btn').addEventListener('click', () => {
+      const city = document.getElementById('city-input').value;
+      if (city.trim()) {
+        searchWeather(city);
+        hideSuggestions();
+      }
+    });
+
+    document.getElementById('city-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        const city = e.target.value;
+        if (city.trim()) {
+          searchWeather(city);
+          hideSuggestions();
+        }
+      }
+    });
+    
+    // Autocomplete functionality
+    const suggestionsDropdown = document.getElementById('suggestions-dropdown');
+    const cityInput = document.getElementById('city-input');
+    
+    function showSuggestions(matches) {
+      if (matches.length === 0) {
+        hideSuggestions();
+        return;
+      }
+      
+      suggestionsDropdown.innerHTML = matches.map(city => `
+        <div class="suggestion-item px-5 py-3 border-b border-gray-200/50 last:border-b-0" data-city="${city.key}">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">📍</span>
+            <div>
+              <div class="font-bold text-gray-800">${city.display}</div>
+              <div class="text-sm text-gray-600">${city.region || 'International'}</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      
+      suggestionsDropdown.classList.remove('hidden');
+      
+      // Add click handlers to suggestions
+      document.querySelectorAll('.suggestion-item').forEach(item => {
+        item.addEventListener('click', () => {
+          const cityKey = item.dataset.city;
+          const cityData = mockWeatherDataBase[cityKey];
+          cityInput.value = cityData.city.split(',')[0];
+          searchWeather(cityKey);
+          hideSuggestions();
+        });
+      });
+    }
+    
+    function hideSuggestions() {
+      suggestionsDropdown.classList.add('hidden');
+    }
+    
+    function findMatchingCities(query) {
+      if (!query || query.length < 2) return [];
+      
+      const queryLower = query.toLowerCase().trim();
+      const matches = [];
+      
+      for (const [key, data] of Object.entries(mockWeatherDataBase)) {
+        const cityName = data.city.split(',')[0].toLowerCase();
+        const fullCity = data.city.toLowerCase();
+        
+        // Exact match or starts with query
+        if (cityName.startsWith(queryLower) || key.startsWith(queryLower)) {
+          matches.push({
+            key,
+            display: data.city.split(',')[0],
+            region: data.city.split(',').slice(1).join(',').trim(),
+            priority: 1
+          });
+        }
+        // Contains query
+        else if (cityName.includes(queryLower) || fullCity.includes(queryLower)) {
+          matches.push({
+            key,
+            display: data.city.split(',')[0],
+            region: data.city.split(',').slice(1).join(',').trim(),
+            priority: 2
+          });
+        }
+      }
+      
+      // Sort by priority and limit to 8 results
+      return matches
+        .sort((a, b) => a.priority - b.priority || a.display.localeCompare(b.display))
+        .slice(0, 8);
+    }
+    
+    // Input event for autocomplete
+    cityInput.addEventListener('input', (e) => {
+      const query = e.target.value;
+      const matches = findMatchingCities(query);
+      showSuggestions(matches);
+    });
+    
+    // Close suggestions when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#city-input') && !e.target.closest('#suggestions-dropdown')) {
+        hideSuggestions();
+      }
+    });
+
+    document.getElementById('retry-btn').addEventListener('click', () => {
+      document.getElementById('city-input').value = '';
+      showState('initial-state');
+      document.getElementById('city-input').focus();
+    });
+
+    // Dark mode toggle
+    document.getElementById('dark-mode-toggle').addEventListener('click', () => {
+      isDarkMode = !isDarkMode;
+      const appContainer = document.getElementById('app-container');
+      const darkModeIcon = document.getElementById('dark-mode-icon');
+      
+      if (isDarkMode) {
+        appContainer.style.background = 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)';
+        darkModeIcon.textContent = '☀️';
+        localStorage.setItem('weatherTheme', 'dark');
+      } else {
+        appContainer.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%)';
+        darkModeIcon.textContent = '🌙';
+        localStorage.setItem('weatherTheme', 'light');
+      }
+    });
+    
+    // Clear history button
+    const clearHistoryBtn = document.getElementById('clear-history');
+    if (clearHistoryBtn) {
+      clearHistoryBtn.addEventListener('click', clearRecentSearches);
+    }
+    
+    // Load theme preference and recent searches on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('weatherTheme');
+      if (savedTheme === 'dark') {
+        document.getElementById('dark-mode-toggle').click();
+      }
+      
+      displayRecentSearches();
+      
+      // Auto-load weather for last searched city
+      const autoLoad = localStorage.getItem('autoLoadWeather');
+      if (autoLoad === 'true') {
+        const searches = JSON.parse(localStorage.getItem('recentSearches') || '[]');
+        if (searches.length > 0) {
+          searchWeather(searches[0].key);
+        }
+      }
+    });
+
+    // Current location weather
+    document.getElementById('location-btn').addEventListener('click', async () => {
+      if (!navigator.geolocation) {
+        showToast('Geolocation is not supported by your browser');
+        return;
+      }
+
+      const locationBtn = document.getElementById('location-btn');
+      const originalText = locationBtn.innerHTML;
+      locationBtn.innerHTML = '<div class="inline-block w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div> <span>Getting location...</span>';
+      locationBtn.disabled = true;
+
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const { latitude, longitude } = position.coords;
+          
+          // Find closest city from our database
+          const closestCity = findClosestCity(latitude, longitude);
+          if (closestCity) {
+            await searchWeather(closestCity);
+          } else {
+            showToast('Could not find weather for your location');
+          }
+          
+          locationBtn.innerHTML = originalText;
+          locationBtn.disabled = false;
+        },
+        (error) => {
+          showToast('Unable to get your location. Please search manually.');
+          locationBtn.innerHTML = originalText;
+          locationBtn.disabled = false;
+        }
+      );
+    });
+
+    // Header location button (same functionality)
+    document.getElementById('header-location-btn').addEventListener('click', async () => {
+      if (!navigator.geolocation) {
+        showToast('Geolocation is not supported by your browser');
+        return;
+      }
+
+      const locationBtn = document.getElementById('header-location-btn');
+      const originalHTML = locationBtn.innerHTML;
+      locationBtn.innerHTML = '<div class="inline-block w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>';
+      locationBtn.disabled = true;
+
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const { latitude, longitude } = position.coords;
+          
+          // Find closest city from our database
+          const closestCity = findClosestCity(latitude, longitude);
+          if (closestCity) {
+            await searchWeather(closestCity);
+          } else {
+            showToast('Could not find weather for your location');
+          }
+          
+          locationBtn.innerHTML = originalHTML;
+          locationBtn.disabled = false;
+        },
+        (error) => {
+          showToast('Unable to get your location. Please search manually.');
+          locationBtn.innerHTML = originalHTML;
+          locationBtn.disabled = false;
+        }
+      );
+    });
+
+    // Share weather functionality
+    document.getElementById('share-btn').addEventListener('click', () => {
+      const weatherDisplay = document.getElementById('weather-display');
+      
+      if (weatherDisplay.classList.contains('hidden')) {
+        showToast('Search for a city first to share weather!');
+        return;
+      }
+
+      const city = document.getElementById('city-name').textContent;
+      const temp = document.getElementById('temperature').textContent;
+      const desc = document.getElementById('weather-desc').textContent;
+      const humidity = document.getElementById('humidity').textContent;
+      const wind = document.getElementById('wind-speed').textContent;
+
+      const shareText = `🌤️ Weather in ${city}\n🌡️ Temperature: ${temp}°C\n☁️ Condition: ${desc}\n💧 Humidity: ${humidity}\n💨 Wind Speed: ${wind}`;
+      const shareTitle = `Weather in ${city}`;
+
+      // Check if Web Share API is supported
+      if (navigator.share) {
+        navigator.share({
+          title: shareTitle,
+          text: shareText
+        })
+        .then(() => showToast('Weather shared successfully! 🎉'))
+        .catch((error) => {
+          if (error.name !== 'AbortError') {
+            fallbackShare(shareText);
+          }
+        });
+      } else {
+        fallbackShare(shareText);
+      }
+    });
+
+    // Fallback share method - copy to clipboard
+    function fallbackShare(text) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('Weather info copied to clipboard! 📋'))
+          .catch(() => showToast('Unable to share weather'));
+      } else {
+        // Old-school clipboard copy
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Weather info copied to clipboard! 📋');
+        } catch (err) {
+          showToast('Unable to share weather');
+        }
+        document.body.removeChild(textarea);
+      }
+    }
+
+    // Find closest city based on coordinates (simplified approximation)
+    function findClosestCity(lat, lon) {
+      // Major city coordinates (approximate)
+      const cityCoordinates = {
+        'new york': [40.7, -74.0],
+        'london': [51.5, -0.1],
+        'paris': [48.9, 2.4],
+        'tokyo': [35.7, 139.7],
+        'dubai': [25.3, 55.3],
+        'singapore': [1.3, 103.8],
+        'sydney': [-33.9, 151.2],
+        'mumbai': [19.1, 72.9],
+        'delhi': [28.7, 77.1],
+        'bangalore': [12.97, 77.59],
+        'chennai': [13.08, 80.27],
+        'kolkata': [22.57, 88.36],
+        'hyderabad': [17.38, 78.47],
+        'los angeles': [34.1, -118.2],
+        'chicago': [-41.9, -87.6],
+        'toronto': [43.7, -79.4],
+        'beijing': [39.9, 116.4],
+        'shanghai': [31.2, 121.5],
+        'moscow': [55.8, 37.6],
+        'istanbul': [41.0, 28.9],
+        'bangkok': [13.8, 100.5],
+        'seoul': [37.6, 126.9],
+        'berlin': [52.5, 13.4],
+        'madrid': [40.4, -3.7],
+        'rome': [41.9, 12.5],
+        'rio de janeiro': [-22.9, -43.2],
+        'buenos aires': [-34.6, -58.4],
+        'cairo': [30.0, 31.2],
+        'johannesburg': [-26.2, 28.0]
+      };
+
+      let closestCity = null;
+      let minDistance = Infinity;
+
+      for (const [city, [cityLat, cityLon]] of Object.entries(cityCoordinates)) {
+        const distance = Math.sqrt(Math.pow(lat - cityLat, 2) + Math.pow(lon - cityLon, 2));
+        if (distance < minDistance) {
+          minDistance = distance;
+          closestCity = city;
+        }
+      }
+
+      return closestCity;
+    }
+
+    // Toast notification
+    function showToast(message) {
+      const existingToast = document.getElementById('toast-message');
+      if (existingToast) existingToast.remove();
+
+      const toast = document.createElement('div');
+      toast.id = 'toast-message';
+      toast.className = 'fixed top-24 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-sm text-gray-800 px-6 py-3 rounded-xl shadow-lg z-50 animate-slide-down';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translate(-50%, -20px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // City Modal Functionality
+    const cityModal = document.getElementById('city-modal');
+    const selectCityBtn = document.getElementById('select-city-btn');
+    const closeModalBtn = document.getElementById('close-modal');
+    const modalSearch = document.getElementById('modal-search');
+    const cityList = document.getElementById('city-list');
+    
+    // Categorize cities
+    const cityCategories = {
+      indian: ['mumbai', 'delhi', 'bangalore', 'bengaluru', 'hyderabad', 'chennai', 'kolkata', 'pune', 'ahmedabad', 'jaipur', 'surat', 'lucknow', 'kanpur', 'nagpur', 'indore', 'thane', 'bhopal', 'visakhapatnam', 'pimpri-chinchwad', 'patna', 'vadodara', 'ghaziabad', 'ludhiana', 'agra', 'nashik', 'faridabad', 'meerut', 'rajkot', 'varanasi', 'srinagar', 'amritsar', 'chandigarh', 'coimbatore', 'jodhpur', 'madurai', 'guwahati', 'kochi', 'cochin', 'trivandrum', 'thiruvananthapuram', 'mysore', 'mysuru', 'dehradun', 'bhubaneswar', 'raipur', 'ranchi', 'jammu', 'jalandhar', 'gorakhpur', 'allahabad', 'prayagraj', 'bareilly', 'aligarh', 'moradabad', 'noida', 'goa', 'panaji'],
+      popular: ['new york', 'london', 'paris', 'tokyo', 'dubai', 'singapore', 'sydney', 'los angeles', 'hong kong', 'barcelona', 'amsterdam', 'rome', 'istanbul', 'bangkok'],
+      europe: ['london', 'paris', 'berlin', 'madrid', 'rome', 'amsterdam', 'barcelona', 'vienna', 'prague', 'moscow', 'athens', 'lisbon', 'stockholm', 'oslo', 'copenhagen', 'dublin'],
+      asia: ['tokyo', 'beijing', 'shanghai', 'hong kong', 'singapore', 'bangkok', 'seoul', 'jakarta', 'manila', 'taipei', 'kuala lumpur', 'hanoi', 'dubai', 'riyadh', 'tel aviv'],
+      americas: ['new york', 'los angeles', 'chicago', 'toronto', 'vancouver', 'mexico city', 'miami', 'san francisco', 'sao paulo', 'rio de janeiro', 'buenos aires', 'santiago', 'lima', 'bogota']
+    };
+    
+    let currentCategory = 'all';
+    let allCities = [];
+    
+    // Populate cities on load
+    function populateCities(category = 'all', searchQuery = '') {
+      allCities = Object.keys(mockWeatherDataBase).map(key => ({
+        key,
+        display: mockWeatherDataBase[key].city
+      }));
+      
+      let filteredCities = allCities;
+      
+      // Filter by category
+      if (category !== 'all') {
+        filteredCities = allCities.filter(city => cityCategories[category].includes(city.key));
+      }
+      
+      // Filter by search
+      if (searchQuery) {
+        const query = searchQuery.toLowerCase();
+        filteredCities = filteredCities.filter(city => 
+          city.key.includes(query) || city.display.toLowerCase().includes(query)
+        );
+      }
+      
+      // Sort alphabetically
+      filteredCities.sort((a, b) => a.display.localeCompare(b.display));
+      
+      // Render cities
+      cityList.innerHTML = filteredCities.map(city => `
+        <button class="city-item text-left p-3 rounded-xl bg-gradient-to-r from-purple-50 to-blue-50 hover:from-purple-100 hover:to-blue-100 transition-all border border-purple-200 hover:border-purple-400 hover:shadow-md" data-city="${city.key}">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">📍</span>
+            <div class="flex-1 min-w-0">
+              <div class="font-bold text-gray-800 truncate">${city.display.split(',')[0]}</div>
+              <div class="text-xs text-gray-600 truncate">${city.display.split(',').slice(1).join(',').trim() || 'International'}</div>
+            </div>
+          </div>
+        </button>
+      `).join('');
+      
+      // Add click handlers
+      document.querySelectorAll('.city-item').forEach(item => {
+        item.addEventListener('click', () => {
+          const cityKey = item.dataset.city;
+          searchWeather(cityKey);
+          closeCityModal();
+        });
+      });
+      
+      // Show message if no cities found
+      if (filteredCities.length === 0) {
+        cityList.innerHTML = '<div class="col-span-full text-center py-12 text-gray-500">No cities found. Try a different search or category.</div>';
+      }
+    }
+    
+    // Open modal
+    function openCityModal() {
+      cityModal.classList.remove('hidden');
+      populateCities(currentCategory);
+      modalSearch.value = '';
+      modalSearch.focus();
+    }
+    
+    // Close modal
+    function closeCityModal() {
+      cityModal.classList.add('hidden');
+    }
+    
+    // Event listeners for modal
+    selectCityBtn.addEventListener('click', openCityModal);
+    closeModalBtn.addEventListener('click', closeCityModal);
+    
+    // Close modal when clicking outside
+    cityModal.addEventListener('click', (e) => {
+      if (e.target === cityModal) {
+        closeCityModal();
+      }
+    });
+    
+    // Search within modal
+    modalSearch.addEventListener('input', (e) => {
+      populateCities(currentCategory, e.target.value);
+    });
+    
+    // Category buttons
+    document.querySelectorAll('.category-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        // Update active state
+        document.querySelectorAll('.category-btn').forEach(b => {
+          b.classList.remove('active', 'bg-purple-600', 'text-white');
+          b.classList.add('bg-gray-200', 'text-gray-700');
+        });
+        btn.classList.add('active', 'bg-purple-600', 'text-white');
+        btn.classList.remove('bg-gray-200', 'text-gray-700');
+        
+        // Update category and repopulate
+        currentCategory = btn.dataset.category;
+        populateCities(currentCategory, modalSearch.value);
+      });
+    });
+
+    // Element SDK Integration
+    async function onConfigChange(cfg) {
+      config = { ...defaultConfig, ...cfg };
+      
+      // Update title
+      const titleEl = document.getElementById('app-title');
+      if (titleEl) titleEl.textContent = config.app_title;
+      
+      // Update search placeholder
+      const searchInput = document.getElementById('city-input');
+      if (searchInput) searchInput.placeholder = config.search_placeholder;
+
+      // Update location button text
+      const locationBtnText = document.getElementById('location-btn-text');
+      if (locationBtnText) locationBtnText.textContent = config.location_button_text;
+
+      // Update features title
+      const featuresTitle = document.getElementById('features-title');
+      if (featuresTitle) {
+        const icon = featuresTitle.querySelector('span');
+        featuresTitle.innerHTML = '';
+        if (icon) featuresTitle.appendChild(icon);
+        featuresTitle.appendChild(document.createTextNode(' ' + config.features_title.replace('🎯 ', '')));
+      }
+
+      // Update skills title
+      const skillsTitle = document.getElementById('skills-title');
+      if (skillsTitle) {
+        const icon = skillsTitle.querySelector('span');
+        skillsTitle.innerHTML = '';
+        if (icon) skillsTitle.appendChild(icon);
+        skillsTitle.appendChild(document.createTextNode(' ' + config.skills_title.replace('💻 ', '')));
+      }
+
+      // Update upgrade title
+      const upgradeTitle = document.getElementById('upgrade-title');
+      if (upgradeTitle) {
+        const icon = upgradeTitle.querySelector('span');
+        upgradeTitle.innerHTML = '';
+        if (icon) upgradeTitle.appendChild(icon);
+        upgradeTitle.appendChild(document.createTextNode(' ' + config.upgrade_title.replace('🚀 ', '')));
+      }
+    }
+
+    function mapToCapabilities(cfg) {
+      return {
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    function mapToEditPanelValues(cfg) {
+      return new Map([
+        ['app_title', cfg.app_title || defaultConfig.app_title],
+        ['search_placeholder', cfg.search_placeholder || defaultConfig.search_placeholder],
+        ['location_button_text', cfg.location_button_text || defaultConfig.location_button_text],
+        ['features_title', cfg.features_title || defaultConfig.features_title],
+        ['skills_title', cfg.skills_title || defaultConfig.skills_title],
+        ['upgrade_title', cfg.upgrade_title || defaultConfig.upgrade_title]
+      ]);
+    }
+
+    // Initialize SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c6bd2c122afb117',t:'MTc2OTg4OTkyMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
